@@ -37,7 +37,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 | At most 5 centers (independent check) | `python five_centers.py` | 1 s |
 | 6 centers | `python six_centers.py` | 16 s |
 | 4 saturated centers | `python four_stars.py 4` | 4 s |
-| One narrow center, K ≤ 15 (independent check) | `python narrow_words.py 7 9 11 13 15` | minutes |
+| One narrow center, K ≤ 13 (independent check of the hand proof) | `python narrow_words.py 7 9 11 13` (K = 15 also passed in the original run; the rerun was stopped after 25 min) | minutes |
 | D(33) obstructions | `python substitution_obstructions.py` | 7 s |
 | D(501) all-pairs obstruction | `python all_pairs_partition.py` | 2 s |
 | Lemma B counterexample | `python lemBexh.py 7 7` (also `ce77.txt`) | < 1 s |
