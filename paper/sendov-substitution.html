@@ -36,7 +36,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <div class="abstract">
 <p><b>Abstract.</b> Let α<sub>N</sub> be the infimum, over all N-point sets in the plane, of the largest angle formed by three of the points (Erdős Problem #504). Sendov (1995) gave a formula for every N. In the band 2<sup>n−1</sup>+2<sup>n−3</sup> &lt; N ≤ 2<sup>n</sup>, his lower bound rests on a lemma (Lemma 4.1) whose published proof is incomplete, as several people independently pointed out in 2026. A discretization by another contributor, formalized in Lean, reduces this lower bound to a combinatorial bound L(2m+1) ≤ 5·2<sup>m−2</sup> on a model D(K) of direction labelings, with K = 2m+1 = 2n−1. Our results are as follows.</p>
 <ol>
-<li>We compute L(9) = 20 and L(11) = 40 exactly, by SAT with core-guided refinement. The second value gives α<sub>N</sub> = 5π/6 for 41 ≤ N ≤ 48, which was not previously known.</li>
+<li>We compute L(9) = 20 and L(11) = 40 exactly, by SAT with core-guided refinement. The second value gives α<sub>N</sub> = 5π/6 for 41 ≤ N ≤ 48, which to our knowledge was not previously known.</li>
 <li>We prove an exact formula W(S) = Σ<sub>p</sub> 2<sup>r(p)</sup> for the largest substitution (blow-up) of a D(K) configuration S. The discrete bound is therefore <i>equivalent</i> to a weighted inequality over all configurations, which is the content of Sendov's lemma, and a minimal counterexample is prime.</li>
 <li>We prove the weighted inequality for every configuration with at most seven centers, for every odd K. The proof is by hand for at most five centers and whenever a center is narrow. Six centers and four saturated centers are handled by finite computations, after reductions that are uniform in K. Sendov's printed argument covers at most three centers.</li>
 <li>We derive structural constraints on a minimal counterexample. In particular it has at least eight centers.</li>
@@ -54,11 +54,11 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 </ul>
 <p>(The statement on erdosproblems.com/504 prints 1/(2n−1) in the first case; this has been reported as a typo.)</p>
 
-<p>The constructions giving the upper bounds are sound. The lower bound in both bands rests on Sendov's Lemma 4.1. Its printed proof treats configurations with at most three "centers", asserts the case of four, and has no induction step. This gap was reported independently in 2026 by CollinYuanjieRen [JSP300], DF-dan [DF], N. Puckett [Pu] and J. Radoff [JSP5656, FC8742], among others. Lean formalizations and computer proofs now cover the following:</p>
+<p>The constructions giving the upper bounds are sound. The lower bound in both bands rests on Sendov's Lemma 4.1. Its printed proof treats configurations with at most three "centers", asserts the case of four, and has no induction step. This gap was reported independently in 2026 by CollinYuanjieRen [JSP300], DF-dan [DF], N. Puckett [Pu] and jonradoff [JSP5656, FC8742], among others. Lean formalizations and computer proofs now cover the following:</p>
 <ul>
 <li>N ≤ 32 [JL];</li>
 <li>33 ≤ N ≤ 40 [MV];</li>
-<li>the whole first band, for every n (dynamicwebpaige, [LTS159027]; compiled by the project checker but not yet merged);</li>
+<li>the whole first band, for every n (dynamicwebpaige, [LTS159027], now merged into the project's main branch);</li>
 <li>the upper part 3·2<sup>n−2</sup> &lt; N ≤ 2<sup>n</sup> of the second band, in Lean by hamiltoneyeinc [HC]. The corresponding discrete bound 6·2<sup>n−3</sup> also appears in dynamicwebpaige's reduction [LTS171404, LTS174901].</li>
 </ul>
 <p>Before this note, the lower bound was therefore open exactly for</p>
@@ -77,7 +77,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 </ul>
 <p>These are the hypotheses of the Lean statement <code>Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2</code> on lefttosolve.com, which is also the <code>TBConfig</code> of [HC].</p>
 
-<p><b>The reduction.</b> PR [LTS174901] by dynamicwebpaige is merged and checked by the Lean kernel with the standard axioms only. It proves in Lean that the bound L(2n−1) ≤ 2<sup>n−1</sup> + 2<sup>n−3</sup> for all n ≥ 4 implies the second-band lower bound for all n. It builds on an uncrossing potential from [LTS159027]. Given a point set with all angles below (1 − 1/n)π, the construction produces a D(2n−1) configuration on the same number of points. The implication therefore holds for each n separately; the Lean statement quantifies over all n at once. We rechecked the axiom footprint of the merged reduction locally (<code>check_discretization.py</code>).</p>
+<p><b>The reduction.</b> PR [LTS174901] by dynamicwebpaige is merged and checked by the Lean kernel with the standard axioms only. It proves in Lean that the bound L(2n−1) ≤ 2<sup>n−1</sup> + 2<sup>n−3</sup> for all n ≥ 4 implies the second-band lower bound for all n. It builds on an uncrossing potential from [LTS159027]. Its geometric half (hypothesis H1 of that reduction, proved in Lean) is stated for each n separately. A set of points with all angles below (1 − 1/n)π yields a labeling of this kind with labels in Fin(2n−1) on the same number of points. The final step applies the labeling bound at that same n, so the reduction applies to each n separately. We rechecked the axiom footprint of the merged reduction locally (<code>check_discretization.py</code>).</p>
 
 <p class="thm"><b>Conjecture H.</b> L(2m+1) ≤ B<sub>m</sub> := 5·2<sup>m−2</sup> for all m ≥ 2.</p>
 <p>The cases m = 2, 3 (L(5) = 5, L(7) = 10) are classical or settled by earlier computations; see [LTS647, HC].</p>
@@ -102,7 +102,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li><b>Independent check</b> (<code>verify.py</code>, <code>verify2.py</code>), separate from the CEGAR code:
   <ol>
   <li>Every stored core is unrealizable, by plain backtracking over pair directions with all triangle checks and no SAT solver.</li>
-  <li>No clique of the target size avoids all stored cores. At K = 9 this uses a SAT-free branch and bound. At K = 11 it uses several SAT solvers and cardinality encodings: glucose 3 and 4, MapleChrono, and CaDiCaL 1.5.3 and 1.9.5, with sequential-counter, totalizer, k-totalizer and modulo-totalizer encodings.</li>
+  <li>No clique of the target size avoids all stored cores. At K = 9 this uses a SAT-free branch and bound. At K = 11 it uses several SAT solvers and cardinality encodings: glucose 4 with a totalizer, MapleChrono with a k-totalizer, CaDiCaL 1.5.3 with a modulo totalizer and glucose 3 with a sequential counter (rerun for this note), and CaDiCaL 1.9.5 with a sequential counter (original run).</li>
   </ol>
 </li>
 </ul>
@@ -190,7 +190,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <p>Adding the narrow cluster's capacity 2<sup>(K−3)/2</sup> gives 3·2<sup>m−2</sup> + 2<sup>m−1</sup> = B<sub>m</sub>. A center with a single ray is handled directly. <span class="qed">□</span></p>
 </div>
 
-<p class="thm"><b>Corollary 5.3.</b> The weighted inequality holds for every configuration with at most five centers, by hand. Either some center is narrow, or all weights are at most 2<sup>m−2</sup>. An independent exhaustive check (<code>five_centers.py</code>, 114,415 normalized labelings for 7 ≤ K ≤ 21) finds 126 equality cases and no violation.</p>
+<p class="thm"><b>Corollary 5.3.</b> The weighted inequality holds for every configuration with at most five centers, by hand. Either some center is narrow, or all weights are at most 2<sup>m−2</sup>.</p><p>An exhaustive enumeration of the hardest sub-case, five centers one of which is narrow with two ray directions, was made before the hand proof and agrees with it. It is <code>five_centers.py</code>: 114,415 normalized labelings for 7 ≤ K ≤ 21, with 126 equality cases and no violation.</p>
 
 <p class="thm"><b>Proposition 5.4.</b> The weighted inequality also holds, for any number of centers, if some non-narrow center either</p>
 <ol type="a">
@@ -221,7 +221,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 </ol>
 <span class="qed">□</span>
 </div>
-<p>Removing centers can only enlarge the remaining weights. Consequently, a configuration with no narrow center and none of the cases of Proposition 5.4 has at most four saturated centers.</p>
+<p>Removing centers can only enlarge the remaining weights. Consequently, any configuration with at least six centers has at most four centers of weight 2<sup>m−2</sup> or more. Otherwise keep five such centers and one more, and Theorem 5.6 is violated.</p>
 
 <p class="thm"><b>Theorem 5.7 (four saturated centers; computer-assisted, every odd K).</b> If four centers of S are saturated, then W(S) ≤ B<sub>m</sub>, whatever the other centers are.</p>
 <div class="proof">
@@ -241,7 +241,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>A bad triple at an adjacent contraction has all three lines inside the five-class window, which contains no marks.</li>
 <li>The minimum cover of U drops by at most one.</li>
 </ol>
-<p><code>four_stars.py 4</code> checks all 6,353 normalized assignments for K ≤ 33. The largest cover found is exactly m − 2 at every K. <span class="qed">□</span></p>
+<p><code>four_stars.py 4</code> checks all 6,353 normalized assignments for K ≤ 33. The largest cover is m − 2 for 5 ≤ K ≤ 17, and 6 &lt; m − 2 at K = 19. For K ≥ 21 every assignment can be reduced, so none remain to check. <span class="qed">□</span></p>
 </div>
 
 <p class="thm"><b>Corollary 5.8.</b> For every odd K ≥ 5, the weighted inequality, and hence the substitution bound, holds for every D(K) configuration with at most seven centers.</p>
@@ -261,7 +261,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 
 <p class="thm"><b>Proposition 6.1 (weighted straddle bound).</b> Say a point <i>straddles</i> class c with sign σ if it has rays in classes c−1 and c+1, at angle exactly K−2, in the orientation σ. In every configuration, the centers straddling a fixed class with a fixed sign have total weight at most 2<sup>m−2</sup>.</p>
 <div class="proof">
-<p>In any D(K) configuration, the straddlers of c with one sign pairwise use classes outside the window c−2, …, c+2. So there are at most 2<sup>m−2</sup> of them; this is our 2026-12-01 bucket lemma and Lemma <code>forcedPos_card_le</code> in [HC]. Fill all centers to capacity (Theorem 4.1). Each point of a cluster inherits its center's rays to other clusters, so it straddles c with the same sign. Apply the bound to the filled configuration. <span class="qed">□</span></p>
+<p>In any D(K) configuration, the straddlers of c with one sign pairwise use classes outside the window c−2, …, c+2. So there are at most 2<sup>m−2</sup> of them (notes/FINDINGS.md §3; also Lemma <code>forcedPos_card_le</code> in [HC]). Fill all centers to capacity (Theorem 4.1). Each point of a cluster inherits its center's rays to other clusters, so it straddles c with the same sign. Apply the bound to the filled configuration. <span class="qed">□</span></p>
 </div>
 
 <p class="thm"><b>Proposition 6.2 (dependency lemma).</b> For a center p, let gain(p) = W(S∖p) − (W(S) − w(p)). This is the total increase of the other weights when p is deleted, and it is never negative. Then:</p>
@@ -317,7 +317,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>In [HC] the same bound is proved in Lean, in a sharper form: deleting a vertex cover of the straddle triangles suffices, rather than all straddlers.</li>
 <li>So in a counterexample every class needs more than 2<sup>m−2</sup> straddlers, and more than 2<sup>m−2</sup> vertices to cover its straddle triangles.</li>
 <li>Any statement of the form "some class has at most 2<sup>m−2</sup> of these" is therefore equivalent to Conjecture H in the only regime that matters.</li>
-<li>On all stored extremal configurations (30 at K = 7, 5 at K = 9, 6 at K = 11), the minimum over classes of the cover number equals exactly N − 2<sup>m</sup>.</li>
+<li>On all stored extremal configurations (30 at K = 7, 5 at K = 9, 6 at K = 11), the minimum over classes of the cover number equals exactly N − 2<sup>m</sup> (<code>window_transversal.py</code>).</li>
 </ul>
 
 <h2>8. Outlook</h2>
@@ -336,9 +336,10 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <tr><th>Claim</th><th>Command</th><th>Output</th></tr>
 <tr><td>Thm 3.1, K = 9</td><td><code>python cegar.py 9 21</code>; <code>python verify.py 9 21 cores_9_21.txt</code></td><td>NO CONFIGURATION; VERIFIED L(9) &lt; 21</td></tr>
 <tr><td>Thm 3.1, K = 11</td><td><code>python cegar.py 11 41</code>; <code>python cegar.py 11 40</code>; <code>python verify.py 11 41 cores_11_41.txt</code> (part 1); <code>python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter</code> (part 2)</td><td>NO CONFIGURATION (41); CONFIGURATION EXISTS (40); all 41 cores unrealizable; UNSAT for all four solver/encoding pairs</td></tr>
-<tr><td>Cor 5.3 (check)</td><td><code>python five_centers.py</code></td><td>total 114415, 126 equalities, 0 violations</td></tr>
+<tr><td>Cor 5.3 (check of the narrow five-center case)</td><td><code>python five_centers.py</code></td><td>total 114415, 126 equalities, 0 violations</td></tr>
 <tr><td>Thm 5.6</td><td><code>python six_centers.py</code></td><td>rooted candidates 51295, with a sparse sixth star 0</td></tr>
-<tr><td>Thm 5.7</td><td><code>python four_stars.py 4</code></td><td>6353 assignments, largest cover m−2 at each K</td></tr>
+<tr><td>Thm 5.7</td><td><code>python four_stars.py 4</code></td><td>6353 assignments; largest cover ≤ m−2 at every K (lines: K, assignments, largest)</td></tr>
+<tr><td>Section 7, cover numbers</td><td><code>python window_transversal.py</code> (needs ortools)</td><td>worst min-tau equals the budget at K = 7, 9, 11</td></tr>
 <tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT at 7, 13, 25, 49 (K = 7–13, rerun 3 Dec 2026); K = 15 (97) UNSAT in the original run, rerun stopped after 25 min</td></tr>
 <tr><td>Section 7</td><td><code>substitution_obstructions.py</code>, <code>all_pairs_partition.py</code>, <code>lemBexh.py 7 7</code>, <code>lemS2.py 9 12</code></td><td>as stated</td></tr>
 <tr><td>Reduction footprint</td><td><code>check_discretization.py</code> (needs the Lean repositories)</td><td>axioms propext, Classical.choice, Quot.sound</td></tr>
@@ -348,20 +349,20 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 
 <p>The research, computations and drafting were carried out with AI coding agents working in the author's workspace: Claude Code with Anthropic's Claude Opus 5.5, and an OpenAI Codex session. The work was done as part of the lefttosolve.com open-math-agents project. Intermediate notes were posted on its desk for <code>Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2</code> and in the public gist [G].</p>
 
-<p>We thank dynamicwebpaige for the geometric reduction and the first-band proof, luizfneves404 for the clique idea, and N. Puckett, DF-dan, CollinYuanjieRen, J. Radoff, hamiltoneyeinc, jerrylijize1224-star and metavert-io for their public analyses of the problem.</p>
+<p>We thank dynamicwebpaige for the geometric reduction and the first-band proof, luizfneves404 for the clique idea, and N. Puckett, DF-dan, CollinYuanjieRen, jonradoff, hamiltoneyeinc, jerrylijize1224-star and metavert-io for their public analyses of the problem.</p>
 
 <p>The proofs in Sections 4–6 have not been formalized in Lean, and the computer-assisted parts have not been refereed.</p>
 
 <h2>References</h2>
 <ol class="refs small">
-<li id="Se">[Se] Bl. Sendov, paper on the minimax angle problem, <i>Acta Math. Hungar.</i> 69 (1995), 27–46. <a href="https://real-j.mtak.hu/7467/1/ActaMathHung_69.pdf">real-j.mtak.hu/7467</a>.</li>
+<li id="Se">[Se] Bl. Sendov, <i>Acta Math. Hungar.</i> 69 (1995), 27–46. <a href="https://real-j.mtak.hu/7467/1/ActaMathHung_69.pdf">real-j.mtak.hu/7467</a>.</li>
 <li id="Sz">[Sz] G. Szekeres, On an extremum problem in the plane, <i>Amer. J. Math.</i> 63 (1941).</li>
 <li id="ES">[ES] P. Erdős and G. Szekeres, On some extremum problems in elementary geometry, <i>Ann. Univ. Sci. Budapest</i> 3–4 (1960/61).</li>
 <li>[EP] Erdős Problem #504, <a href="https://www.erdosproblems.com/504">erdosproblems.com/504</a>.</li>
 <li id="Pu">[Pu] N. Puckett, Blumenthal's problem in Lean 4, <a href="https://github.com/NoahPuckett-IO/blumenthal-angles">github.com/NoahPuckett-IO/blumenthal-angles</a>; and <a href="https://github.com/teorth/erdosproblems/issues/494">teorth/erdosproblems#494</a>.</li>
 <li id="DF">[DF] DF-dan, JSP-000404 Sendov audit, <a href="https://github.com/DF-dan/jsp-000404-sendov-audit">github.com/DF-dan/jsp-000404-sendov-audit</a>.</li>
 <li id="JSP300">[JSP300] CollinYuanjieRen, <a href="https://github.com/TheJustinSunPrize/awards/pull/300">TheJustinSunPrize/awards PR #300</a>.</li>
-<li id="JSP5656">[JSP5656] J. Radoff, <a href="https://github.com/TheJustinSunPrize/awards/issues/5656">TheJustinSunPrize/awards#5656</a>; [FC8742] <a href="https://github.com/google-deepmind/formal-conjectures/issues/8742">google-deepmind/formal-conjectures#8742</a>.</li>
+<li id="JSP5656">[JSP5656] jonradoff, <a href="https://github.com/TheJustinSunPrize/awards/issues/5656">TheJustinSunPrize/awards#5656</a>; [FC8742] <a href="https://github.com/google-deepmind/formal-conjectures/issues/8742">google-deepmind/formal-conjectures#8742</a>.</li>
 <li id="HC">[HC] hamiltoneyeinc, partial Lean formalization of Erdős #504, <a href="https://github.com/hamiltoneyeinc/erdos504-lean">github.com/hamiltoneyeinc/erdos504-lean</a> (2026-12-02).</li>
 <li id="JL">[JL] jerrylijize1224-star, <a href="https://github.com/jerrylijize1224-star/jsp404-lean-partial">github.com/jerrylijize1224-star/jsp404-lean-partial</a>.</li>
 <li id="MV">[MV] metavert-io, <a href="https://github.com/metavert-io/erdos-504-n33">github.com/metavert-io/erdos-504-n33</a>.</li>

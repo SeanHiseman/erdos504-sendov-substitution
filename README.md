@@ -9,7 +9,7 @@ Sean Hiseman, 3 December 2026. **Partial results: the general second band of Sen
 Let α_N be the infimum, over N-point sets in the plane, of the largest angle formed by three of the points ([Erdős Problem #504](https://www.erdosproblems.com/504), Blumenthal's minimax angle problem).
 
 - **Sendov (1995)** gave a formula for every N. Its lower bound depends on his Lemma 4.1, whose published proof is incomplete.
-- **What is still open.** After recent work by others, the lower bound is open exactly in the band 2^(n−1)+2^(n−3) < N ≤ 3·2^(n−2), for n ≥ 6.
+- **What is still open.** After recent work by others, the lower bound was open exactly in the band 2^(n−1)+2^(n−3) < N ≤ 3·2^(n−2), for n ≥ 6. This work settles n = 6, so it remains open for n ≥ 7.
 - **The reduction.** A Lean-verified discretization reduces that band to a combinatorial bound L(2m+1) ≤ 5·2^(m−2) on direction labelings D(K), with K = 2m+1 = 2n−1.
 
 ## Results
@@ -34,9 +34,10 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 | L(11) = 40 is attained | `python cegar.py 11 40` | < 1 s |
 | L(11) ≤ 40: independent check that the stored cores are unrealizable | `python verify.py 11 41 cores_11_41.txt` (part 1) | < 1 s |
 | L(11) ≤ 40: independent check that no 41-clique avoids the cores | `python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter` | about 5 min |
-| At most 5 centers (independent check) | `python five_centers.py` | 1 s |
+| Five centers with a narrow center (check of the hand proof) | `python five_centers.py` | 1 s |
 | 6 centers | `python six_centers.py` | 16 s |
 | 4 saturated centers | `python four_stars.py 4` | 4 s |
+| Cover numbers on extremal configurations | `python window_transversal.py` (needs ortools) | about 1 min |
 | One narrow center, K ≤ 13 (independent check of the hand proof) | `python narrow_words.py 7 9 11 13` (K = 15 also passed in the original run; the rerun was stopped after 25 min) | minutes |
 | D(33) obstructions | `python substitution_obstructions.py` | 7 s |
 | D(501) all-pairs obstruction | `python all_pairs_partition.py` | 2 s |
@@ -65,7 +66,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 - N. Puckett, [blumenthal-angles](https://github.com/NoahPuckett-IO/blumenthal-angles);
 - DF-dan, [jsp-000404-sendov-audit](https://github.com/DF-dan/jsp-000404-sendov-audit);
 - CollinYuanjieRen;
-- J. Radoff, [awards#5656](https://github.com/TheJustinSunPrize/awards/issues/5656).
+- jonradoff, [awards#5656](https://github.com/TheJustinSunPrize/awards/issues/5656).
 
 **Related Lean work:**
 - hamiltoneyeinc, [erdos504-lean](https://github.com/hamiltoneyeinc/erdos504-lean);
