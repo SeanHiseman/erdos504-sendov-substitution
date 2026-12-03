@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use these results, please cite them as below."
+title: "The second band of Blumenthal's minimax angle problem: exact substitution capacity, the weighted inequality for at most seven centers, and alpha_N = 5pi/6 for 41 <= N <= 48"
+type: report
+authors:
+  - family-names: Hiseman
+    given-names: Sean
+date-released: 2026-12-03
+url: "https://github.com/SeanHiseman/erdos504-sendov-substitution"
+repository-code: "https://github.com/SeanHiseman/erdos504-sendov-substitution"
+license: MIT
+keywords:
+  - Erdős problem 504
+  - Blumenthal minimax angle
+  - Sendov
+  - discrete geometry
+  - SAT

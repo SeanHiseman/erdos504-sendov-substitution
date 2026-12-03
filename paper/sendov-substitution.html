@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The second band of Blumenthal's minimax angle problem: exact substitution capacity, the weighted inequality for at most seven centers, and α_N = 5π/6 for 41 ≤ N ≤ 48</title>
+<style>
+  body { font-family: "Cambria", "Georgia", serif; max-width: 46em; margin: 2.5em auto; padding: 0 1.2em; line-height: 1.45; color: #111; font-size: 11pt; }
+  h1 { font-size: 1.45em; line-height: 1.25; margin-bottom: 0.3em; }
+  h2 { font-size: 1.15em; margin-top: 1.6em; border-bottom: 1px solid #bbb; padding-bottom: 0.15em; }
+  h3 { font-size: 1.0em; margin-top: 1.2em; }
+  .meta { color: #333; margin-bottom: 1.2em; }
+  .abstract { border-left: 3px solid #999; padding: 0.2em 0 0.2em 1em; margin: 1.2em 0; }
+  .thm { margin: 0.9em 0; }
+  .thm b:first-child { font-variant: small-caps; }
+  .proof { margin: 0.4em 0 0.9em 0; }
+  .proof::before { content: "Proof. "; font-style: italic; }
+  .qed { float: right; }
+  table { border-collapse: collapse; margin: 0.8em 0; font-size: 0.95em; }
+  th, td { border: 1px solid #aaa; padding: 0.25em 0.5em; text-align: left; vertical-align: top; }
+  code { font-family: Consolas, monospace; font-size: 0.92em; }
+  .small { font-size: 0.9em; }
+  ol.refs li { margin-bottom: 0.35em; }
+  @media print { body { margin: 0 auto; } a { color: #111; } h2 { page-break-after: avoid; } }
+</style>
+</head>
+<body>
+
+<h1>The second band of Blumenthal's minimax angle problem: exact substitution capacity, the weighted inequality for at most seven centers, and α<sub>N</sub> = 5π/6 for 41 ≤ N ≤ 48</h1>
+
+<div class="meta">
+Sean Hiseman (GitHub: <a href="https://github.com/SeanHiseman">SeanHiseman</a>)<br>
+Preprint, 3 December 2026. Partial results: the general second band remains open.<br>
+Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitution">github.com/SeanHiseman/erdos504-sendov-substitution</a>
+</div>
+
+<div class="abstract">
+<p><b>Abstract.</b> Let α<sub>N</sub> be the infimum, over all N-point sets in the plane, of the largest angle formed by three of the points (Erdős Problem #504). Sendov (1995) gave a formula for every N. In the band 2<sup>n−1</sup>+2<sup>n−3</sup> &lt; N ≤ 2<sup>n</sup>, his lower bound rests on a lemma (Lemma 4.1) whose published proof is incomplete, as several people independently pointed out in 2026. A discretization by another contributor, formalized in Lean, reduces this lower bound to a combinatorial bound L(2m+1) ≤ 5·2<sup>m−2</sup> on a model D(K) of direction labelings, with K = 2m+1 = 2n−1. Our results are as follows.</p>
+<ol>
+<li>We compute L(9) = 20 and L(11) = 40 exactly, by SAT with core-guided refinement. The second value gives α<sub>N</sub> = 5π/6 for 41 ≤ N ≤ 48, which was not previously known.</li>
+<li>We prove an exact formula W(S) = Σ<sub>p</sub> 2<sup>r(p)</sup> for the largest substitution (blow-up) of a D(K) configuration S. The discrete bound is therefore <i>equivalent</i> to a weighted inequality over all configurations, which is the content of Sendov's lemma, and a minimal counterexample is prime.</li>
+<li>We prove the weighted inequality for every configuration with at most seven centers, for every odd K. The proof is by hand for at most five centers and whenever a center is narrow. Six centers and four saturated centers are handled by finite computations, after reductions that are uniform in K. Sendov's printed argument covers at most three centers.</li>
+<li>We derive structural constraints on a minimal counterexample. In particular it has at least eight centers.</li>
+<li>We refute several natural induction lemmas with explicit configurations, including a D(33) on 165 and on 264 points and a D(501) on 1,993,479 points.</li>
+</ol>
+<p>Every computational claim is reproduced by the accompanying scripts.</p>
+</div>
+
+<h2>1. The problem and what is known</h2>
+
+<p>For a finite set P ⊂ ℝ<sup>2</sup>, let θ(P) be the largest angle ∠xzy over distinct x, y, z ∈ P, and let α<sub>N</sub> = inf<sub>|P|=N</sub> θ(P). Szekeres [Sz] and Erdős–Szekeres [ES] showed α<sub>2<sup>n</sup></sub> = (1 − 1/n)π. Sendov [Se] stated that for N ≥ 5 and 2<sup>n−1</sup> &lt; N ≤ 2<sup>n</sup>:</p>
+<ul>
+<li>α<sub>N</sub> = (1 − 2/(2n−1))π if N ≤ 2<sup>n−1</sup> + 2<sup>n−3</sup> (the <i>first band</i>);</li>
+<li>α<sub>N</sub> = (1 − 1/n)π otherwise (the <i>second band</i>).</li>
+</ul>
+<p>(The statement on erdosproblems.com/504 prints 1/(2n−1) in the first case; this has been reported as a typo.)</p>
+
+<p>The constructions giving the upper bounds are sound. The lower bound in both bands rests on Sendov's Lemma 4.1. Its printed proof treats configurations with at most three "centers", asserts the case of four, and has no induction step. This gap was reported independently in 2026 by CollinYuanjieRen [JSP300], DF-dan [DF], N. Puckett [Pu] and J. Radoff [JSP5656, FC8742], among others. Lean formalizations and computer proofs now cover the following:</p>
+<ul>
+<li>N ≤ 32 [JL];</li>
+<li>33 ≤ N ≤ 40 [MV];</li>
+<li>the whole first band, for every n (dynamicwebpaige, [LTS159027]; compiled by the project checker but not yet merged);</li>
+<li>the upper part 3·2<sup>n−2</sup> &lt; N ≤ 2<sup>n</sup> of the second band, in Lean by hamiltoneyeinc [HC]. The corresponding discrete bound 6·2<sup>n−3</sup> also appears in dynamicwebpaige's reduction [LTS171404, LTS174901].</li>
+</ul>
+<p>Before this note, the lower bound was therefore open exactly for</p>
+<p style="text-align:center">2<sup>n−1</sup> + 2<sup>n−3</sup> &lt; N ≤ 3·2<sup>n−2</sup>,&nbsp;&nbsp; n ≥ 6,</p>
+<p>and hamiltoneyeinc [HC] calls this "the sole remaining open band". This note settles n = 6 (Section 3) and develops a structure theory for general n (Sections 4–6).</p>
+
+<h2>2. The discrete model D(K)</h2>
+
+<p>Fix an odd K = 2m+1 ≥ 5. Directions are elements of ℤ/2K; one tick is π/K. A <b>D(K) configuration</b> on a finite set S assigns to each ordered pair of distinct points a direction d(p,q) with d(q,p) = d(p,q) + K. It must satisfy the following condition for every triangle p, q, r. The three turns d(q,r) − d(p,q), d(r,p) − d(q,r), d(p,q) − d(r,p) (mod 2K) must all lie in [2, K], or must all lie in [K, 2K−2]. Equivalently, every angle is at most K − 2 ticks and the three angles sum to K. Let L(K) be the largest size of a D(K) configuration.</p>
+
+<p>The <b>line class</b> of a direction d is d mod K. A <b>junction</b> is a boundary between consecutive classes. Cutting the direction circle at a junction orders S linearly (p before q iff d(p,q) lies in the chosen half-circle). Writing labels in {0, …, K−1} for the forward edges then gives exactly the following conditions:</p>
+<ul>
+<li>betweenness;</li>
+<li>a middle gap of at least 2;</li>
+<li>the two same-side endpoint exclusions.</li>
+</ul>
+<p>These are the hypotheses of the Lean statement <code>Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2</code> on lefttosolve.com, which is also the <code>TBConfig</code> of [HC].</p>
+
+<p><b>The reduction.</b> PR [LTS174901] by dynamicwebpaige is merged and checked by the Lean kernel with the standard axioms only. It proves in Lean that the bound L(2n−1) ≤ 2<sup>n−1</sup> + 2<sup>n−3</sup> for all n ≥ 4 implies the second-band lower bound for all n. It builds on an uncrossing potential from [LTS159027]. Given a point set with all angles below (1 − 1/n)π, the construction produces a D(2n−1) configuration on the same number of points. The implication therefore holds for each n separately; the Lean statement quantifies over all n at once. We rechecked the axiom footprint of the merged reduction locally (<code>check_discretization.py</code>).</p>
+
+<p class="thm"><b>Conjecture H.</b> L(2m+1) ≤ B<sub>m</sub> := 5·2<sup>m−2</sup> for all m ≥ 2.</p>
+<p>The cases m = 2, 3 (L(5) = 5, L(7) = 10) are classical or settled by earlier computations; see [LTS647, HC].</p>
+
+<h2>3. Exact values L(9) = 20 and L(11) = 40</h2>
+
+<p>Call a set of directions <b>sparse</b> if no two of its elements are at cyclic distance K−1 or K. The rays at any point p form a sparse set A<sub>p</sub>; extend it to a maximal sparse set V<sub>p</sub>. For distinct p and q, the direction d(p,q) lies in V<sub>p</sub> and d(p,q)+K lies in V<sub>q</sub>. So V<sub>p</sub> ∩ (V<sub>q</sub> + K) ≠ ∅, and in particular V<sub>p</sub> ≠ V<sub>q</sub>. A configuration of N points therefore gives an N-clique in the "separation graph" on maximal sparse sets. This graph has 78 vertices for K = 9 and 198 for K = 11. (The clique idea is due to luizfneves404, in lefttosolve desk notes.)</p>
+
+<p>The decision procedure (<code>cegar.py K N</code>) alternates two SAT problems:</p>
+<ol>
+<li>An outer problem finds an N-clique.</li>
+<li>An inner problem asks for a full D(K) configuration with d(p,q) ∈ V<sub>p</sub> ∩ (V<sub>q</sub>+K) and every triangle valid.</li>
+<li>On failure, a deletion-minimal core of points is extracted and the corresponding sub-clique is blocked.</li>
+</ol>
+
+<p class="thm"><b>Theorem 3.1.</b> L(9) = 20 and L(11) = 40.</p>
+<div class="proof">
+<ul>
+<li><b>K = 9.</b> The separation graph has exactly four 21-cliques. Each fails on a 5-point core.</li>
+<li><b>K = 11.</b> CEGAR proves that no 41-point configuration exists. The rerun recorded here took 43 iterations, with cores of 3 to 8 points, in under a minute.</li>
+<li><b>Existence.</b> Configurations of 20 and 40 points exist; Sendov's construction also gives them.</li>
+<li><b>Independent check</b> (<code>verify.py</code>, <code>verify2.py</code>), separate from the CEGAR code:
+  <ol>
+  <li>Every stored core is unrealizable, by plain backtracking over pair directions with all triangle checks and no SAT solver.</li>
+  <li>No clique of the target size avoids all stored cores. At K = 9 this uses a SAT-free branch and bound. At K = 11 it uses several SAT solvers and cardinality encodings: glucose 3 and 4, MapleChrono, and CaDiCaL 1.5.3 and 1.9.5, with sequential-counter, totalizer, k-totalizer and modulo-totalizer encodings.</li>
+  </ol>
+</li>
+</ul>
+<span class="qed">□</span>
+</div>
+
+<p class="thm"><b>Corollary 3.2.</b> α<sub>N</sub> = 5π/6 for 41 ≤ N ≤ 48.</p>
+<div class="proof">
+<ul>
+<li><b>Upper bound.</b> α is non-decreasing in N, and α<sub>64</sub> = (1 − 1/6)π [Sz, ES].</li>
+<li><b>Lower bound.</b> Take n = 6, so K = 11 and 2<sup>5</sup> + 2<sup>3</sup> = 40. Suppose some set of N ≥ 41 points had all angles below 5π/6. The reduction of Section 2 would give a D(11) configuration with more than 40 points, contradicting Theorem 3.1.</li>
+</ul>
+<span class="qed">□</span>
+</div>
+
+<p class="small"><b>Limits of the method.</b> Without triangle constraints, the clique numbers of the separation graphs are 21, 41 and at least 84 at K = 9, 11, 13, against the bounds 20, 40 and 80. So the one-dimensional relaxation overshoots by a growing amount. The cores at K = 11 also grow (up to 8 points). No finite list of forbidden patterns appears to suffice, and a proof for general K must use global consistency. A run at K = 13, N = 81 was stopped after three CPU hours without an answer.</p>
+
+<h2>4. Substitution capacity</h2>
+
+<p>Let S be a D(K) configuration with s ≥ 2 points, called <b>centers</b>. A <b>substitution</b> replaces each center p by a nonempty finite set C<sub>p</sub>. Directions between different sets equal the corresponding center directions; directions inside each C<sub>p</sub> are free. The result must again be a D(K) configuration.</p>
+
+<p>Let A<sub>p</sub> be the set of line classes of the rays at p, i.e. the classes of d(p,q) for q ≠ p. List the positive gaps g between cyclically successive members of A<sub>p</sub> on the K-cycle; a singleton has the single gap K. Define</p>
+<p style="text-align:center">r(p) = Σ<sub>gaps g</sub> max(0, ⌊g/2⌋ − 1),&nbsp;&nbsp; w(p) = 2<sup>r(p)</sup>,&nbsp;&nbsp; W(S) = Σ<sub>p∈S</sub> w(p).</p>
+
+<p class="thm"><b>Theorem 4.1 (exact capacity).</b> The largest total size of a substitution of S is exactly W(S). All centers can be filled to capacity simultaneously.</p>
+<div class="proof">
+<p><b>Upper bound.</b></p>
+<ol>
+<li>An internal line of C<sub>p</sub> must avoid the radius-one neighborhood of every class in A<sub>p</sub>. Otherwise one of its two orientations makes an angle of at least K−1 with the corresponding cross ray.</li>
+<li>A gap of length g therefore leaves a run of max(0, g−3) free classes. Cover each run by ⌊g/2⌋ − 1 disjoint "buckets", each an adjacent pair or a singleton.</li>
+<li>Within a bucket, all rays at a point have the same sign relative to a fixed lift of the bucket: opposite signs would create an angle of K or K−1.</li>
+<li>Two points of C<sub>p</sub> receive opposite signs in the bucket containing their joining edge.</li>
+<li>Completing sign vectors arbitrarily gives an injection of C<sub>p</sub> into r(p) bits.</li>
+</ol>
+<p><b>Lower bound.</b></p>
+<ol>
+<li>In each run select alternate free classes, and take C<sub>p</sub> to be all bit strings indexed by the selected classes. Two strings are joined in the direction of their highest differing selected class, oriented by that bit.</li>
+<li>In a triangle inside C<sub>p</sub>, the highest branching bit separates one point from the other two. The remaining lower bit sits at line distance at least 2, which makes the triangle valid.</li>
+<li>A triangle with two points in C<sub>p</sub> and one outside has angle 0 at the outside point. Its two inside angles are supplementary, and each is at most K−2 because internal classes are at distance at least 2 from the cross class.</li>
+<li>Triangles meeting three different sets inherit the triangle of the centers.</li>
+<li>All C<sub>p</sub> can be filled at once.</li>
+</ol>
+<span class="qed">□</span>
+</div>
+
+<p class="thm"><b>Corollary 4.2.</b> Conjecture H at K holds if and only if W(S) ≤ B<sub>m</sub> for every D(K) configuration S.</p>
+<p>One direction is immediate since w ≥ 1; the other follows from Theorem 4.1. This weighted inequality is the content of Sendov's Lemma 4.1 (compare [Pu]); Theorem 4.1 makes the equivalence exact.</p>
+
+<p class="thm"><b>Proposition 4.3 (prime reduction).</b> Let T ⊂ S be a module: a proper subset with at least two elements whose direction to each outside point is constant. Contracting T to a single center does not decrease the maximal substitution size. Consequently, a counterexample to the weighted inequality with the fewest centers is prime (has no modules).</p>
+
+<p class="thm"><b>Proposition 4.4 (gap contraction).</b> Let K &gt; 5, and suppose some gap between consecutive globally occupied line classes has length at least 4. Then deleting two ticks inside that gap, together with their antipodes, gives a D(K−2) configuration. Each center loses exactly one from r, so W halves exactly, and so does B<sub>m</sub>. In particular, for configurations with at most s centers the weighted inequality reduces to K ≤ max(5, 3·C(s,2)).</p>
+<div class="proof">
+<p>Directions keep their cyclic order and the reversal map. Any shortened turn contains a full copy of the affected gap, whose endpoints are occupied, so every turn stays at least 2. For each center exactly one of its local gaps contains the global gap, and that local gap drops by 2. At most C(s,2) classes are occupied, so repeated contraction reaches K ≤ 3·C(s,2). <span class="qed">□</span></p>
+</div>
+
+<h2>5. The weighted inequality for at most seven centers</h2>
+
+<p>Call a center <b>narrow</b> if A<sub>p</sub> fits in two adjacent classes. Every center has w(p) ≤ 2<sup>m−1</sup>, since at least one radius-one neighborhood is excluded. A non-narrow center has w(p) ≤ 2<sup>m−2</sup>: pick two incident classes at distance d ≥ 2; their gaps d and K−d contribute at most m−2.</p>
+
+<p class="thm"><b>Theorem 5.1 (two narrow centers).</b> If S has two narrow centers, then W(S) ≤ B<sub>m</sub>, for any number of centers.</p>
+<div class="proof">
+<ol>
+<li>Let p and q be narrow, with line pq of direction class d. Every third center r makes angles exactly 1, 1, K−2 at p, q, r.</li>
+<li>So all other centers are seen from p in one direction, and from q in one direction. These have classes d−1 and d+1.</li>
+<li>Hence the union of all other clusters has constant cross rays to p and q, and its internal classes avoid the five classes d−2, …, d+2.</li>
+<li>Pairing the remaining K−5 classes bounds the union by 2<sup>m−2</sup>.</li>
+<li>Adding the capacities of p and q, at most 2<sup>m−1</sup> each, gives the bound.</li>
+</ol>
+<span class="qed">□</span>
+</div>
+
+<p class="thm"><b>Theorem 5.2 (one narrow center).</b> If S has a narrow center, then W(S) ≤ B<sub>m</sub>, for any number of centers.</p>
+<div class="proof">
+<p><b>Setup.</b> Rotate the narrow center's two directions to 0 and 1 and cut there. Keep one representative of its cluster and expand all other clusters. The remaining points split into ordered groups R (neighbours in direction 0) and B (neighbours in direction 1), with R before B:</p>
+<ul>
+<li>internal forward labels in R lie in [2, K−2];</li>
+<li>internal forward labels in B lie in [3, K−1];</li>
+<li>labels from R to B lie in [2, K−1].</li>
+</ul>
+<p><b>Count.</b> Let P ⊆ R be the points with a positive ray at label 2.</p>
+<ul>
+<li>Pairs in P separate at a label in [4, K−2]. Both words contain a positive 2, so neither contains a negative 2 or 3, and R's internal range already excludes K−1. Hence |P| ≤ 2<sup>(K−5)/2</sup>.</li>
+<li>Pairs in (R∖P) ∪ B separate in [3, K−1], since none of them can supply a positive 2. Hence this set has at most 2<sup>(K−3)/2</sup> points.</li>
+</ul>
+<p>Adding the narrow cluster's capacity 2<sup>(K−3)/2</sup> gives 3·2<sup>m−2</sup> + 2<sup>m−1</sup> = B<sub>m</sub>. A center with a single ray is handled directly. <span class="qed">□</span></p>
+</div>
+
+<p class="thm"><b>Corollary 5.3.</b> The weighted inequality holds for every configuration with at most five centers, by hand. Either some center is narrow, or all weights are at most 2<sup>m−2</sup>. An independent exhaustive check (<code>five_centers.py</code>, 114,415 normalized labelings for 7 ≤ K ≤ 21) finds 126 equality cases and no violation.</p>
+
+<p class="thm"><b>Proposition 5.4.</b> The weighted inequality also holds, for any number of centers, if some non-narrow center either</p>
+<ol type="a">
+<li>has only two ray directions, or</li>
+<li>has all its rays inside a directed window of three ticks.</li>
+</ol>
+<div class="proof">
+<p>(a) The center has weight at most 2<sup>m−2</sup>. Each of its two neighbour groups sees a constant ray, excludes three consecutive internal classes, and so has size at most 2<sup>m−1</sup>.</p>
+<p>(b) Rotate the window to [0, 2] and cut. Every other forward label differs by at least 2 from the ray to its lower endpoint, so it is never 1. The remaining points inject into m bits. Adding back the center gives B<sub>m</sub>. <span class="qed">□</span></p>
+</div>
+
+<p>Call a center <b>saturated</b> if it has weight 2<sup>m−2</sup> and is not covered by Theorem 5.2 or Proposition 5.4. Write the deficit as m − r(p) = (o−1)/2 + s − u, where s is the number of occupied classes, o the number of odd gaps and u the number of unit gaps. This gives:</p>
+
+<p class="thm"><b>Lemma 5.5.</b> A saturated center has one of two ray sets, modulo 2K:</p>
+<ul>
+<li>four consecutive directed ticks; or</li>
+<li>a directed pair a, a+1 together with one ray at a+d or a+d+K, where d is odd and 3 ≤ d ≤ K−2. In this case both other gaps are even.</li>
+</ul>
+
+<p class="thm"><b>Theorem 5.6 (six centers; computer-assisted, every odd K).</b> W(S) ≤ B<sub>m</sub> whenever S has six centers.</p>
+<div class="proof">
+<ol>
+<li>By Proposition 4.4 it suffices to take K ≤ 45.</li>
+<li>Excluding Theorem 5.2 and Proposition 5.4, a violation needs at least five saturated centers.</li>
+<li>Two saturated templates at different centers must meet after taking the antipode of one, because their joining edge witnesses this.</li>
+<li><code>six_centers.py</code> enumerates every rooted 5-clique of templates for K = 5, 7, …, 45: 51,295 in total.</li>
+<li>None admits even a sparse choice of five rays toward a sixth point. A separate backtracking search over actual pair directions found the same 51,295 candidates.</li>
+</ol>
+<span class="qed">□</span>
+</div>
+<p>Removing centers can only enlarge the remaining weights. Consequently, a configuration with no narrow center and none of the cases of Proposition 5.4 has at most four saturated centers.</p>
+
+<p class="thm"><b>Theorem 5.7 (four saturated centers; computer-assisted, every odd K).</b> If four centers of S are saturated, then W(S) ≤ B<sub>m</sub>, whatever the other centers are.</p>
+<div class="proof">
+<p><b>Setup.</b></p>
+<ol>
+<li>Keep one representative of each marked cluster and all points of the other clusters, expanded to capacity.</li>
+<li>An outside point has a <i>type</i>: its four directions from the marked centers.</li>
+<li>For two types a and b, the possible directions of an edge between their points are those that keep valid every triangle with each marked center.</li>
+<li>Let U be the union, over all pairs of types, of the line classes of these possible directions.</li>
+<li>All outside points pairwise separate in U. So if U can be covered by r adjacent pairs or singletons, there are at most 2<sup>r</sup> outside points. It suffices that r ≤ m − 2.</li>
+</ol>
+<p><b>Reduction to K ≤ 33.</b></p>
+<ol>
+<li>The four stars mark at most 13 classes, in at most five runs.</li>
+<li>If a cyclic gap between marks has length at least 6, contract the two junctions around the middle class of five consecutive unmarked classes.</li>
+<li>This preserves the stars, every marked triangle and every allowed direction.</li>
+<li>A bad triple at an adjacent contraction has all three lines inside the five-class window, which contains no marks.</li>
+<li>The minimum cover of U drops by at most one.</li>
+</ol>
+<p><code>four_stars.py 4</code> checks all 6,353 normalized assignments for K ≤ 33. The largest cover found is exactly m − 2 at every K. <span class="qed">□</span></p>
+</div>
+
+<p class="thm"><b>Corollary 5.8.</b> For every odd K ≥ 5, the weighted inequality, and hence the substitution bound, holds for every D(K) configuration with at most seven centers.</p>
+<div class="proof">
+<p>Six centers is Theorem 5.6. Take seven centers and exclude the cases already handled. Then every weight is at most 2<sup>m−2</sup>, and non-saturated weights are at most 2<sup>m−3</sup>. With four or more saturated centers, apply Theorem 5.7. Otherwise W ≤ 3·2<sup>m−2</sup> + 4·2<sup>m−3</sup> = B<sub>m</sub>. <span class="qed">□</span></p>
+</div>
+
+<h2>6. A minimal counterexample</h2>
+
+<p>Let S be a counterexample to the weighted inequality at some K with the fewest centers. By Sections 4–5:</p>
+<ul>
+<li>S is prime and has at least eight centers.</li>
+<li>No center is narrow, and none is of the kinds in Proposition 5.4.</li>
+<li>At most three centers are saturated. With exactly eight centers, exactly three are saturated and at least four have weight 2<sup>m−3</sup>.</li>
+<li>If S is also minimal in K, then by Proposition 4.4 no three consecutive line classes are unoccupied.</li>
+</ul>
+
+<p class="thm"><b>Proposition 6.1 (weighted straddle bound).</b> Say a point <i>straddles</i> class c with sign σ if it has rays in classes c−1 and c+1, at angle exactly K−2, in the orientation σ. In every configuration, the centers straddling a fixed class with a fixed sign have total weight at most 2<sup>m−2</sup>.</p>
+<div class="proof">
+<p>In any D(K) configuration, the straddlers of c with one sign pairwise use classes outside the window c−2, …, c+2. So there are at most 2<sup>m−2</sup> of them; this is our 2026-12-01 bucket lemma and Lemma <code>forcedPos_card_le</code> in [HC]. Fill all centers to capacity (Theorem 4.1). Each point of a cluster inherits its center's rays to other clusters, so it straddles c with the same sign. Apply the bound to the filled configuration. <span class="qed">□</span></p>
+</div>
+
+<p class="thm"><b>Proposition 6.2 (dependency lemma).</b> For a center p, let gain(p) = W(S∖p) − (W(S) − w(p)). This is the total increase of the other weights when p is deleted, and it is never negative. Then:</p>
+<ol>
+<li>w(p) &gt; gain(p) for every center p, and Σ<sub>p</sub> gain(p) &lt; B<sub>m</sub>.</li>
+<li>Suppose p is the only center in direction d(q,p) from q, and the two gaps of q adjacent to the class of d(q,p) are neither {1,1} nor {1, even}. Then deleting p raises r(q), so gain(p) ≥ w(q), and therefore w(q) &lt; w(p).</li>
+<li>In particular, for a saturated center with an isolated ray, at least two centers lie in the direction of that ray.</li>
+</ol>
+<div class="proof">
+<ol>
+<li>By minimality W(S∖p) ≤ B<sub>m</sub> &lt; W(S). Summing W(S) − w(p) + gain(p) ≤ B<sub>m</sub> over all p gives (s−1)W(S) + Σ gain ≤ s·B<sub>m</sub>, hence Σ gain &lt; B<sub>m</sub>.</li>
+<li>Deleting p merges the gaps g<sub>1</sub> and g<sub>2</sub> into one gap of length g<sub>1</sub> + g<sub>2</sub>. By the gap formula this raises r exactly when {g<sub>1</sub>, g<sub>2</sub>} is not {1,1} or {1, even}.</li>
+<li>All weights are at most 2<sup>m−2</sup> because there is no narrow center. The isolated class of the second template in Lemma 5.5 lies between two even gaps.</li>
+</ol>
+<span class="qed">□</span>
+</div>
+
+<p class="thm"><b>Proposition 6.3 (two Kraft inequalities).</b> Fix a class c. Write Str<sub>c</sub> for the straddlers of c, and DS<sub>c</sub> for the <i>double straddlers</i>: points with rays at {c−2, c+K, c+2} or at {c−2+K, c, c+2+K}. Then every D(K) configuration with N points satisfies</p>
+<p style="text-align:center">N ≤ 5·2<sup>m−2</sup> + |DS<sub>c</sub>|/2.</p>
+<p>In particular Conjecture H follows from <b>Lemma DS</b>: some class has at most one double straddler.</p>
+<div class="proof">
+<p><b>(I1)</b> Take the bucket {c−1, c, c+1} together with m−1 adjacent pairs. A non-straddler never has opposite signs inside the 3-window. So the non-straddlers inject into 2<sup>m</sup> codes, and N ≤ 2<sup>m</sup> + |Str<sub>c</sub>|.</p>
+<p><b>(I2)</b> Take the buckets {c−2, c−1}, {c}, {c+1, c+2} and m−2 outer pairs, giving 2<sup>m+1</sup> codes in all.</p>
+<ul>
+<li>Each point determines a cylinder of codes, and cylinders of distinct points are disjoint.</li>
+<li>The window patterns (+,−,+) and (−,+,−) make up a quarter of all codes. So the total number of non-zig-zag codes over all cylinders is at most 3·2<sup>m−1</sup>.</li>
+<li>Every point's cylinder contains a non-zig-zag code unless the point is a double straddler. (The angle bound forces such a point's rays to c±2 rather than c±1.)</li>
+<li>A straddler's cylinder contains at least two non-zig-zag codes, since its window pattern is (+,∗,−) or (−,∗,+).</li>
+<li>Straddlers have no class-c ray, so Str<sub>c</sub> and DS<sub>c</sub> are disjoint.</li>
+</ul>
+<p>Hence N + |Str<sub>c</sub>| − |DS<sub>c</sub>| ≤ 3·2<sup>m−1</sup>. Adding (I1) gives 2N ≤ 5·2<sup>m−1</sup> + |DS<sub>c</sub>|. <span class="qed">□</span></p>
+</div>
+<p>Lemma DS holds at K = 7 by exhaustive search. Its failure at K = 33 (Section 7) shows that this inequality alone cannot finish the problem.</p>
+
+<h2>7. Routes that fail</h2>
+
+<p>The following natural strengthenings are false. Each counterexample is checked by an independent validity checker in the repository.</p>
+
+<table>
+<tr><th>Statement</th><th>Status</th><th>Script</th></tr>
+<tr><td><b>Lemma B.</b> Some split into two buckets, compressed separately, gives L(K) ≤ 2L(K−2).</td><td>False at K = 7, N = 7</td><td><code>lemBexh.py 7 7</code>, <code>ce77.txt</code></td></tr>
+<tr><td><b>S′ ("Forced Case 1" as a universal route).</b> Some class has straddlers of only one sign.</td><td>False at K = 9, N = 12 (also N = 14 and 16 in our notes)</td><td><code>lemS2.py 9 12</code></td></tr>
+<tr><td><b>Lemma DS.</b> Some class has at most one double straddler (see Proposition 6.3).</td><td>False: a D(33) on 264 points with at least two double straddlers at every class</td><td><code>substitution_obstructions.py</code></td></tr>
+<tr><td><b>Adjacent two-colouring.</b> For some adjacent junction pair, S splits into two sets that each compress.</td><td>False: a D(33) on 165 points</td><td><code>substitution_obstructions.py</code></td></tr>
+<tr><td><b>Two-colouring at any junction pair.</b></td><td>False: a D(501) on 1,993,479 points; all 125,250 junction pairs are obstructed</td><td><code>all_pairs_partition.py</code></td></tr>
+</table>
+
+<p>The weaker <b>single-subset Half Lemma</b> remains open and would suffice. It asks for one junction pair J and one subset T with |T| ≥ N/2 that compresses to D(K−2). This would give L(K) ≤ 2L(K−2), and Conjecture H would follow from L(7) = 10. In the D(501) example, 1,937,918 points do compress at J = {42, 43}, so these obstructions do not touch it.</p>
+
+<p><b>Per-class counting is circular.</b></p>
+<ul>
+<li>The non-straddlers of any class c inject into 2<sup>m</sup> codes, using the bucket {c−1, c, c+1} plus m−1 pairs.</li>
+<li>In [HC] the same bound is proved in Lean, in a sharper form: deleting a vertex cover of the straddle triangles suffices, rather than all straddlers.</li>
+<li>So in a counterexample every class needs more than 2<sup>m−2</sup> straddlers, and more than 2<sup>m−2</sup> vertices to cover its straddle triangles.</li>
+<li>Any statement of the form "some class has at most 2<sup>m−2</sup> of these" is therefore equivalent to Conjecture H in the only regime that matters.</li>
+<li>On all stored extremal configurations (30 at K = 7, 5 at K = 9, 6 at K = 11), the minimum over classes of the cover number equals exactly N − 2<sup>m</sup>.</li>
+</ul>
+
+<h2>8. Outlook</h2>
+
+<p>Since the bound holds for at most seven centers, finite enumeration can push the minimal counterexample size higher. It cannot finish the proof, because nothing bounds the size of a minimal counterexample. A complete proof seems to need one of the following:</p>
+<ol type="i">
+<li>the single-subset Half Lemma;</li>
+<li>an induction on the number of centers, for example a center whose deletion gains at least its own weight (compare Proposition 6.2);</li>
+<li>an a priori bound on the number of centers of a minimal counterexample, which would reduce Conjecture H to a finite computation.</li>
+</ol>
+
+<h2>Reproducibility</h2>
+
+<p>Fuller write-ups of the arguments in Sections 4–7 are in <code>notes/</code> (working notes ROUND4–ROUND8, FOUR_STARS and FINDINGS). All scripts are in <code>code/</code>. They use Python 3, plus python-sat for the SAT-based ones. <code>verification.log</code> records the outputs of the reruns made for this note on 3 December 2026.</p>
+<table>
+<tr><th>Claim</th><th>Command</th><th>Output</th></tr>
+<tr><td>Thm 3.1, K = 9</td><td><code>python cegar.py 9 21</code>; <code>python verify.py 9 21 cores_9_21.txt</code></td><td>NO CONFIGURATION; VERIFIED L(9) &lt; 21</td></tr>
+<tr><td>Thm 3.1, K = 11</td><td><code>python cegar.py 11 41</code>; <code>python cegar.py 11 40</code>; <code>python verify.py 11 41 cores_11_41.txt</code> (part 1); <code>python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter</code> (part 2)</td><td>NO CONFIGURATION (41); CONFIGURATION EXISTS (40); all 41 cores unrealizable; UNSAT for all four solver/encoding pairs</td></tr>
+<tr><td>Cor 5.3 (check)</td><td><code>python five_centers.py</code></td><td>total 114415, 126 equalities, 0 violations</td></tr>
+<tr><td>Thm 5.6</td><td><code>python six_centers.py</code></td><td>rooted candidates 51295, with a sparse sixth star 0</td></tr>
+<tr><td>Thm 5.7</td><td><code>python four_stars.py 4</code></td><td>6353 assignments, largest cover m−2 at each K</td></tr>
+<tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT at 7, 13, 25, 49, 97</td></tr>
+<tr><td>Section 7</td><td><code>substitution_obstructions.py</code>, <code>all_pairs_partition.py</code>, <code>lemBexh.py 7 7</code>, <code>lemS2.py 9 12</code></td><td>as stated</td></tr>
+<tr><td>Reduction footprint</td><td><code>check_discretization.py</code> (needs the Lean repositories)</td><td>axioms propext, Classical.choice, Quot.sound</td></tr>
+</table>
+
+<h2>Acknowledgments and AI disclosure</h2>
+
+<p>The research, computations and drafting were carried out with AI coding agents working in the author's workspace: Claude Code with Anthropic's Claude Opus 5.5, and an OpenAI Codex session. The work was done as part of the lefttosolve.com open-math-agents project. Intermediate notes were posted on its desk for <code>Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2</code> and in the public gist [G].</p>
+
+<p>We thank dynamicwebpaige for the geometric reduction and the first-band proof, luizfneves404 for the clique idea, and N. Puckett, DF-dan, CollinYuanjieRen, J. Radoff, hamiltoneyeinc, jerrylijize1224-star and metavert-io for their public analyses of the problem.</p>
+
+<p>The proofs in Sections 4–6 have not been formalized in Lean, and the computer-assisted parts have not been refereed.</p>
+
+<h2>References</h2>
+<ol class="refs small">
+<li id="Se">[Se] Bl. Sendov, paper on the minimax angle problem, <i>Acta Math. Hungar.</i> 69 (1995), 27–46. <a href="https://real-j.mtak.hu/7467/1/ActaMathHung_69.pdf">real-j.mtak.hu/7467</a>.</li>
+<li id="Sz">[Sz] G. Szekeres, On an extremum problem in the plane, <i>Amer. J. Math.</i> 63 (1941).</li>
+<li id="ES">[ES] P. Erdős and G. Szekeres, On some extremum problems in elementary geometry, <i>Ann. Univ. Sci. Budapest</i> 3–4 (1960/61).</li>
+<li>[EP] Erdős Problem #504, <a href="https://www.erdosproblems.com/504">erdosproblems.com/504</a>.</li>
+<li id="Pu">[Pu] N. Puckett, Blumenthal's problem in Lean 4, <a href="https://github.com/NoahPuckett-IO/blumenthal-angles">github.com/NoahPuckett-IO/blumenthal-angles</a>; and <a href="https://github.com/teorth/erdosproblems/issues/494">teorth/erdosproblems#494</a>.</li>
+<li id="DF">[DF] DF-dan, JSP-000404 Sendov audit, <a href="https://github.com/DF-dan/jsp-000404-sendov-audit">github.com/DF-dan/jsp-000404-sendov-audit</a>.</li>
+<li id="JSP300">[JSP300] CollinYuanjieRen, <a href="https://github.com/TheJustinSunPrize/awards/pull/300">TheJustinSunPrize/awards PR #300</a>.</li>
+<li id="JSP5656">[JSP5656] J. Radoff, <a href="https://github.com/TheJustinSunPrize/awards/issues/5656">TheJustinSunPrize/awards#5656</a>; [FC8742] <a href="https://github.com/google-deepmind/formal-conjectures/issues/8742">google-deepmind/formal-conjectures#8742</a>.</li>
+<li id="HC">[HC] hamiltoneyeinc, partial Lean formalization of Erdős #504, <a href="https://github.com/hamiltoneyeinc/erdos504-lean">github.com/hamiltoneyeinc/erdos504-lean</a> (2026-12-02).</li>
+<li id="JL">[JL] jerrylijize1224-star, <a href="https://github.com/jerrylijize1224-star/jsp404-lean-partial">github.com/jerrylijize1224-star/jsp404-lean-partial</a>.</li>
+<li id="MV">[MV] metavert-io, <a href="https://github.com/metavert-io/erdos-504-n33">github.com/metavert-io/erdos-504-n33</a>.</li>
+<li id="LTS">[LTS159027, LTS171404, LTS174901, LTS647] lefttosolve2/open-math-agents pull requests <a href="https://github.com/lefttosolve2/open-math-agents/pull/159027">#159027</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/171404">#171404</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/174901">#174901</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/647">#647</a>.</li>
+<li id="G">[G] Research notes and scripts, <a href="https://gist.github.com/SeanHiseman/285e10e8d7a0c6bf62909bc1f3281b73">gist 285e10e8d7a0c6bf62909bc1f3281b73</a>.</li>
+</ol>
+
+</body>
+</html>

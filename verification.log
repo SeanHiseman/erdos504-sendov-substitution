@@ -1,0 +1,104 @@
+$ python five_centers.py
+9 5606 72
+11 21265 2
+13 35888 0
+15 31855 0
+17 15348 0
+19 3714 0
+21 336 0
+total 114415 126
+[exit 0, 1 s]
+
+$ python six_centers.py
+33 3381
+35 3760
+37 4159
+39 4578
+41 5017
+43 5476
+45 5955
+rooted candidates 51295 with a sparse sixth star 0
+[exit 0, 16 s]
+
+$ python substitution_obstructions.py
+D(33), 165 points, complete bad five-set at all 33 adjacent contractions
+D(33), 264 points, minimum double straddlers = 2
+[exit 0, 7 s]
+
+$ python four_stars.py 4
+25 0 0
+27 0 0
+29 0 0
+31 0 0
+33 0 0
+normalized assignments checked: 6353
+[exit 0, 4 s]
+
+$ python all_pairs_partition.py
+D(501), 1993479 points; all 125250 junction pairs obstructed
+blocks per top vertex: [92665, 11259, 17911, 2866, 549]
+points retained at J={42,43} by omitting window 41..45: 1937918
+[exit 0, 2 s]
+
+$ python cegar.py 9 21
+K 9 N 21 NO CONFIGURATION: L(K) < 21 | iterations 4 core sizes [(5, 4)] 0.2 s
+[exit 0, 1 s]
+
+$ python cegar.py 11 41
+  it 20 cores [(3, 3), (5, 6), (6, 3), (7, 6), (8, 2)] 22.2
+  it 30 cores [(3, 4), (5, 8), (6, 5), (7, 10), (8, 3)] 34.4
+  it 40 cores [(3, 5), (4, 1), (5, 10), (6, 8), (7, 13), (8, 3)] 54.3
+K 11 N 41 NO CONFIGURATION: L(K) < 41 | iterations 43 core sizes [(3, 5), (4, 1), (5, 12), (6, 9), (7, 13), (8, 3)] 57.3 s
+[exit 0, 58 s]
+
+$ python cegar.py 11 40
+K 11 N 40 CONFIGURATION EXISTS (iteration 1 ) 0.4
+[exit 0, 1 s]
+
+$ python verify.py 9 21 cores_9_21.txt
+(1) all 4 cores unrealizable (backtracking) 0.0 s
+(2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
+VERIFIED L(9) < 21
+[exit 0, 0 s]
+
+$ python verify.py 11 41 cores_11_41.txt
+$ python verify.py 9 21 cores_9_21.txt
+(1) all 4 cores unrealizable (backtracking) 0.0 s
+(2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
+VERIFIED L(9) < 21
+[exit 0, 0 s]
+
+$ python verify.py 11 41 cores_11_41.txt
+$ python verify.py 9 21 cores_9_21.txt
+(1) all 4 cores unrealizable (backtracking) 0.0 s
+(2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
+VERIFIED L(9) < 21
+[exit 0, 0 s]
+
+$ python verify.py 11 41 cores_11_41.txt
+$ python lemS2.py 9 12
+9 12 SAT 81.52
+
+$ python lemBexh.py 7 7
+7 7 Lemma B COUNTEREXAMPLE 0.51 colouring-clauses 448
+
+(1) all 41 cores unrealizable (backtracking) 0.0 s
+(1) all 41 cores unrealizable (backtracking) 0.0 s
+[exit 124, 1200 s]
+
+(1) all 41 cores unrealizable (backtracking) 0.1 s
+$ python verify.py 11 41 cores_11_41.txt
+(1) all 41 cores unrealizable (backtracking) 0.0 s
+[part (2) by SAT-free branch and bound stopped after 1200 s; part (2) at K=11 is checked by SAT below]
+
+$ python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter
+g4 0 UNSAT (no clique avoiding cores) 54.5 s
+mcb 0 UNSAT (no clique avoiding cores) 159.7 s
+cd15 0 UNSAT (no clique avoiding cores) 51.5 s
+g3 0 UNSAT (no clique avoiding cores) 56.5 s
+[exit 0, 328 s]
+$ python narrow_words.py 7 9 11 13 15
+7 7 UNSAT
+9 13 UNSAT
+11 25 UNSAT
+13 49 UNSAT

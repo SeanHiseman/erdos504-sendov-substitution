@@ -1,0 +1,86 @@
+# Erdős #504, second band: substitution capacity and partial results
+
+Preprint: [paper/sendov-substitution.pdf](paper/sendov-substitution.pdf) (HTML source: [paper/sendov-substitution.html](paper/sendov-substitution.html))
+
+Sean Hiseman, 3 December 2026. **Partial results: the general second band of Sendov's formula remains open.**
+
+## The problem
+
+Let α_N be the infimum, over N-point sets in the plane, of the largest angle formed by three of the points ([Erdős Problem #504](https://www.erdosproblems.com/504), Blumenthal's minimax angle problem).
+
+- **Sendov (1995)** gave a formula for every N. Its lower bound depends on his Lemma 4.1, whose published proof is incomplete.
+- **What is still open.** After recent work by others, the lower bound is open exactly in the band 2^(n−1)+2^(n−3) < N ≤ 3·2^(n−2), for n ≥ 6.
+- **The reduction.** A Lean-verified discretization reduces that band to a combinatorial bound L(2m+1) ≤ 5·2^(m−2) on direction labelings D(K), with K = 2m+1 = 2n−1.
+
+## Results
+
+| Result | Type |
+|---|---|
+| L(9) = 20 and **L(11) = 40**, hence **α_N = 5π/6 for 41 ≤ N ≤ 48** (new) | SAT with core-guided refinement, independently re-verified |
+| Exact substitution capacity W(S) = Σ_p 2^r(p). The discrete bound is equivalent to a weighted inequality (the content of Sendov's Lemma 4.1), and a minimal counterexample is prime | proof |
+| Weighted inequality for every configuration with **at most seven centers**, for every odd K | hand proof up to 5 centers and with a narrow center; finite computations, reduced uniformly in K, for 6 centers and 4 saturated centers |
+| N ≤ 5·2^(m−2) + \|DS_c\|/2 for every class c (two Kraft inequalities) | proof |
+| A minimal counterexample has at least 8 centers; a weighted straddle bound; a dependency lemma | proof |
+| Natural induction lemmas refuted: Lemma B, S′, Lemma DS, adjacent and all-pairs two-colourings | explicit configurations: D(7) on 7 points, D(9) on 12, D(33) on 165 and 264, D(501) on 1,993,479 |
+
+## Reproducing the computations
+
+The scripts need Python 3. The SAT-based ones also need [python-sat](https://pysathq.github.io/) (`pip install python-sat`). Run everything from `code/`.
+
+| Claim | Command | Time |
+|---|---|---|
+| L(9) ≤ 20 | `python cegar.py 9 21` and `python verify.py 9 21 cores_9_21.txt` | < 1 s |
+| L(11) ≤ 40 | `python cegar.py 11 41` | about 1 min |
+| L(11) = 40 is attained | `python cegar.py 11 40` | < 1 s |
+| L(11) ≤ 40: independent check that the stored cores are unrealizable | `python verify.py 11 41 cores_11_41.txt` (part 1) | < 1 s |
+| L(11) ≤ 40: independent check that no 41-clique avoids the cores | `python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter` | about 5 min |
+| At most 5 centers (independent check) | `python five_centers.py` | 1 s |
+| 6 centers | `python six_centers.py` | 16 s |
+| 4 saturated centers | `python four_stars.py 4` | 4 s |
+| One narrow center, K ≤ 15 (independent check) | `python narrow_words.py 7 9 11 13 15` | minutes |
+| D(33) obstructions | `python substitution_obstructions.py` | 7 s |
+| D(501) all-pairs obstruction | `python all_pairs_partition.py` | 2 s |
+| Lemma B counterexample | `python lemBexh.py 7 7` (also `ce77.txt`) | < 1 s |
+| S′ counterexample | `python lemS2.py 9 12` | about 80 s |
+| Axiom footprint of the Lean reduction | `python check_discretization.py OMA_REPO FORMAL_REPO LEAN_EXE` | needs the Lean checkouts |
+
+`verification.log` records the outputs of the reruns made for the preprint. One rerun is not in the table: `verify.py` part 2 at K = 11, a branch-and-bound search with no SAT solver, did not finish within 20 minutes, so part 2 at K = 11 is checked with SAT solvers instead.
+
+## Layout
+
+- `paper/`: the preprint, as HTML and PDF.
+- `code/`: verification scripts and data (cores, a counterexample, helper modules).
+  - `typed3.py`: supporting experiments.
+- `notes/`: working notes with the full arguments.
+  - `ROUND4.md` to `ROUND8.md`, `FOUR_STARS.md`;
+  - `FINDINGS.md`: the running log, including routes that failed.
+
+## Credits
+
+**Other people's work used here.**
+- The geometric reduction and the first-band proof are by dynamicwebpaige: [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents) PRs #174901 and #159027.
+- The clique idea used in `cegar.py` is due to luizfneves404.
+
+**Public analyses of the gap in Sendov's proof** that informed this work:
+- N. Puckett, [blumenthal-angles](https://github.com/NoahPuckett-IO/blumenthal-angles);
+- DF-dan, [jsp-000404-sendov-audit](https://github.com/DF-dan/jsp-000404-sendov-audit);
+- CollinYuanjieRen;
+- J. Radoff, [awards#5656](https://github.com/TheJustinSunPrize/awards/issues/5656).
+
+**Related Lean work:**
+- hamiltoneyeinc, [erdos504-lean](https://github.com/hamiltoneyeinc/erdos504-lean);
+- jerrylijize1224-star, [jsp404-lean-partial](https://github.com/jerrylijize1224-star/jsp404-lean-partial);
+- metavert-io, [erdos-504-n33](https://github.com/metavert-io/erdos-504-n33).
+
+**AI disclosure.** The research, computations and drafting were carried out with AI coding agents working in the author's workspace: Claude Code with Anthropic's Claude Opus 5.5, and an OpenAI Codex session. This was part of the lefttosolve.com open-math-agents project. Earlier notes and scripts are in [this gist](https://gist.github.com/SeanHiseman/285e10e8d7a0c6bf62909bc1f3281b73).
+
+**Status.** The proofs in Sections 4–6 of the preprint are not formalized in Lean, and the computer-assisted parts have not been refereed.
+
+## License
+
+- Code: MIT (see `LICENSE`).
+- Paper and notes: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Citation
+
+See `CITATION.cff`.
