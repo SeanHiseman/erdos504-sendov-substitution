@@ -55,41 +55,21 @@ $ python cegar.py 11 40
 K 11 N 40 CONFIGURATION EXISTS (iteration 1 ) 0.4
 [exit 0, 1 s]
 
-$ python verify.py 9 21 cores_9_21.txt
+$ python verify.py 9 21 cores_9_21.txt   [run three times with identical output; shown once]
 (1) all 4 cores unrealizable (backtracking) 0.0 s
 (2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
 VERIFIED L(9) < 21
 [exit 0, 0 s]
 
-$ python verify.py 11 41 cores_11_41.txt
-$ python verify.py 9 21 cores_9_21.txt
-(1) all 4 cores unrealizable (backtracking) 0.0 s
-(2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
-VERIFIED L(9) < 21
-[exit 0, 0 s]
+$ python verify.py 11 41 cores_11_41.txt   [four attempts; their output lines were interleaved in the raw log and are consolidated here]
+(1) all 41 cores unrealizable (backtracking) 0.0 s
+[part (1) completed in every attempt. Part (2), the SAT-free branch and bound, finished in none: each attempt was interrupted or stopped at the 1200 s limit (exit 124). Part (2) at K=11 is checked by SAT below.]
 
-$ python verify.py 11 41 cores_11_41.txt
-$ python verify.py 9 21 cores_9_21.txt
-(1) all 4 cores unrealizable (backtracking) 0.0 s
-(2) cliques of size >= 21 avoiding all cores: 0 | B&B nodes 6598 0.1 s
-VERIFIED L(9) < 21
-[exit 0, 0 s]
-
-$ python verify.py 11 41 cores_11_41.txt
 $ python lemS2.py 9 12
 9 12 SAT 81.52
 
 $ python lemBexh.py 7 7
 7 7 Lemma B COUNTEREXAMPLE 0.51 colouring-clauses 448
-
-(1) all 41 cores unrealizable (backtracking) 0.0 s
-(1) all 41 cores unrealizable (backtracking) 0.0 s
-[exit 124, 1200 s]
-
-(1) all 41 cores unrealizable (backtracking) 0.1 s
-$ python verify.py 11 41 cores_11_41.txt
-(1) all 41 cores unrealizable (backtracking) 0.0 s
-[part (2) by SAT-free branch and bound stopped after 1200 s; part (2) at K=11 is checked by SAT below]
 
 $ python verify2.py 11 41 cores_11_41.txt g4:totalizer,mcb:kmtotalizer,cd15:mtotalizer,g3:seqcounter
 g4 0 UNSAT (no clique avoiding cores) 54.5 s

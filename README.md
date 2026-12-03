@@ -52,7 +52,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 - `paper/`: the preprint, as HTML and PDF.
 - `code/`: verification scripts and data (cores, a counterexample, helper modules).
   - `typed3.py`: supporting experiments.
-- `notes/`: working notes with the full arguments.
+- `notes/`: working notes with the full arguments. They are a dated log and are kept as written, so some early entries were later corrected or superseded (for example, the reduction is now in Lean). Where they disagree with the preprint, the preprint is authoritative.
   - `ROUND4.md` to `ROUND8.md`, `FOUR_STARS.md`;
   - `FINDINGS.md`: the running log, including routes that failed.
 

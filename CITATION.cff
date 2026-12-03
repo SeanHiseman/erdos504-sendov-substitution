@@ -8,7 +8,9 @@ authors:
 date-released: 2026-12-03
 url: "https://github.com/SeanHiseman/erdos504-sendov-substitution"
 repository-code: "https://github.com/SeanHiseman/erdos504-sendov-substitution"
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
 keywords:
   - Erdős problem 504
   - Blumenthal minimax angle

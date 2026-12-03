@@ -42,7 +42,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>We derive structural constraints on a minimal counterexample. In particular it has at least eight centers.</li>
 <li>We refute several natural induction lemmas with explicit configurations, including a D(33) on 165 and on 264 points and a D(501) on 1,993,479 points.</li>
 </ol>
-<p>Every computational claim is reproduced by the accompanying scripts.</p>
+<p>The computations behind the theorems are reproduced by the accompanying scripts. A few side remarks rest on earlier runs recorded in the working notes, and are marked as such.</p>
 </div>
 
 <h2>1. The problem and what is known</h2>
@@ -97,7 +97,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <div class="proof">
 <ul>
 <li><b>K = 9.</b> The separation graph has exactly four 21-cliques. Each fails on a 5-point core.</li>
-<li><b>K = 11.</b> CEGAR proves that no 41-point configuration exists. The rerun recorded here took 43 iterations, with cores of 3 to 8 points, in under a minute.</li>
+<li><b>K = 11.</b> CEGAR proves that no 41-point configuration exists. The rerun recorded here took 43 iterations, with cores of 3 to 8 points, in under a minute. The stored core list <code>cores_11_41.txt</code> (41 cores) is from the original run; the list varies between runs with the solver's choices, and any complete list suffices for the check below.</li>
 <li><b>Existence.</b> Configurations of 20 and 40 points exist; Sendov's construction also gives them.</li>
 <li><b>Independent check</b> (<code>verify.py</code>, <code>verify2.py</code>), separate from the CEGAR code:
   <ol>
@@ -217,7 +217,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>Excluding Theorem 5.2 and Proposition 5.4, a violation needs at least five saturated centers.</li>
 <li>Two saturated templates at different centers must meet after taking the antipode of one, because their joining edge witnesses this.</li>
 <li><code>six_centers.py</code> enumerates every rooted 5-clique of templates for K = 5, 7, …, 45: 51,295 in total.</li>
-<li>None admits even a sparse choice of five rays toward a sixth point. A separate backtracking search over actual pair directions found the same 51,295 candidates.</li>
+<li>None admits even a sparse choice of five rays toward a sixth point. A separate backtracking search over actual pair directions, made earlier and not included in the repository (notes/ROUND6.md), found the same 51,295 candidates.</li>
 </ol>
 <span class="qed">□</span>
 </div>
@@ -267,8 +267,8 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <p class="thm"><b>Proposition 6.2 (dependency lemma).</b> For a center p, let gain(p) = W(S∖p) − (W(S) − w(p)). This is the total increase of the other weights when p is deleted, and it is never negative. Then:</p>
 <ol>
 <li>w(p) &gt; gain(p) for every center p, and Σ<sub>p</sub> gain(p) &lt; B<sub>m</sub>.</li>
-<li>Suppose p is the only center in direction d(q,p) from q, and the two gaps of q adjacent to the class of d(q,p) are neither {1,1} nor {1, even}. Then deleting p raises r(q), so gain(p) ≥ w(q), and therefore w(q) &lt; w(p).</li>
-<li>In particular, for a saturated center with an isolated ray, at least two centers lie in the direction of that ray.</li>
+<li>Suppose p is the only center whose direction from q lies in the line class of d(q,p), and the two gaps of q adjacent to the class of d(q,p) are neither {1,1} nor {1, even}. Then deleting p raises r(q), so gain(p) ≥ w(q), and therefore w(q) &lt; w(p).</li>
+<li>In particular, for a saturated center with an isolated ray, at least two centers lie in the direction of that ray. (The template has only one ray in that class.)</li>
 </ol>
 <div class="proof">
 <ol>
@@ -294,7 +294,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 </ul>
 <p>Hence N + |Str<sub>c</sub>| − |DS<sub>c</sub>| ≤ 3·2<sup>m−1</sup>. Adding (I1) gives 2N ≤ 5·2<sup>m−1</sup> + |DS<sub>c</sub>|. <span class="qed">□</span></p>
 </div>
-<p>Lemma DS holds at K = 7 by exhaustive search. Its failure at K = 33 (Section 7) shows that this inequality alone cannot finish the problem.</p>
+<p>Lemma DS holds at K = 7, by hand and by exhaustive search, and at K = 9 by computation (notes/FINDINGS.md §3d; those scripts are not included). Its failure at K = 33 (Section 7) shows that this inequality alone cannot finish the problem.</p>
 
 <h2>7. Routes that fail</h2>
 
@@ -340,7 +340,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <tr><td>Thm 5.6</td><td><code>python six_centers.py</code></td><td>rooted candidates 51295, with a sparse sixth star 0</td></tr>
 <tr><td>Thm 5.7</td><td><code>python four_stars.py 4</code></td><td>6353 assignments; largest cover ≤ m−2 at every K (lines: K, assignments, largest)</td></tr>
 <tr><td>Section 7, cover numbers</td><td><code>python window_transversal.py</code> (needs ortools)</td><td>worst min-tau equals the budget at K = 7, 9, 11</td></tr>
-<tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT at 7, 13, 25, 49 (K = 7–13, rerun 3 Dec 2026); K = 15 (97) UNSAT in the original run, rerun stopped after 25 min</td></tr>
+<tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT for N = 3·2<sup>m−2</sup> + 1: N = 7, 13, 25, 49 at K = 7–13 (rerun 3 Dec 2026); K = 15 (N = 97) UNSAT in the original run, rerun stopped after 25 min</td></tr>
 <tr><td>Section 7</td><td><code>substitution_obstructions.py</code>, <code>all_pairs_partition.py</code>, <code>lemBexh.py 7 7</code>, <code>lemS2.py 9 12</code></td><td>as stated</td></tr>
 <tr><td>Reduction footprint</td><td><code>check_discretization.py</code> (needs the Lean repositories)</td><td>axioms propext, Classical.choice, Quot.sound</td></tr>
 </table>
@@ -355,9 +355,9 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 
 <h2>References</h2>
 <ol class="refs small">
-<li id="Se">[Se] Bl. Sendov, <i>Acta Math. Hungar.</i> 69 (1995), 27–46. <a href="https://real-j.mtak.hu/7467/1/ActaMathHung_69.pdf">real-j.mtak.hu/7467</a>.</li>
-<li id="Sz">[Sz] G. Szekeres, On an extremum problem in the plane, <i>Amer. J. Math.</i> 63 (1941).</li>
-<li id="ES">[ES] P. Erdős and G. Szekeres, On some extremum problems in elementary geometry, <i>Ann. Univ. Sci. Budapest</i> 3–4 (1960/61).</li>
+<li id="Se">[Se] Bl. Sendov, Minimax of the angles in a plane configuration of points, <i>Acta Math. Hungar.</i> 69 (1995), 27–46, doi:10.1007/BF01874605. <a href="https://real-j.mtak.hu/7467/1/ActaMathHung_69.pdf">real-j.mtak.hu/7467</a>.</li>
+<li id="Sz">[Sz] G. Szekeres, On an extremum problem in the plane, <i>Amer. J. Math.</i> 63 (1941), 208–210, doi:10.2307/2371290.</li>
+<li id="ES">[ES] P. Erdős and G. Szekeres, On some extremum problems in elementary geometry, <i>Ann. Univ. Sci. Budapest. Eötvös Sect. Math.</i> 3–4 (1960/61), 53–62.</li>
 <li>[EP] Erdős Problem #504, <a href="https://www.erdosproblems.com/504">erdosproblems.com/504</a>.</li>
 <li id="Pu">[Pu] N. Puckett, Blumenthal's problem in Lean 4, <a href="https://github.com/NoahPuckett-IO/blumenthal-angles">github.com/NoahPuckett-IO/blumenthal-angles</a>; and <a href="https://github.com/teorth/erdosproblems/issues/494">teorth/erdosproblems#494</a>.</li>
 <li id="DF">[DF] DF-dan, JSP-000404 Sendov audit, <a href="https://github.com/DF-dan/jsp-000404-sendov-audit">github.com/DF-dan/jsp-000404-sendov-audit</a>.</li>
