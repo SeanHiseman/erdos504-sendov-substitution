@@ -396,6 +396,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 </ul>
 <p><code>cube_pack.py</code> computes the maximum exactly with CP-SAT. The maxima equal the targets for e ≤ 3, but exceed them by one for e = 4 and e = 5 at every 3 ≤ k ≤ e−1 (12 against 11 at e = 4, k = 3).</p>
 <p>At K = 9 with all classes occupied (e = 4, no full slots) the pairwise model allows 9 + 12 = 21 points. That is the clique number of the separation graph in Section 3, while L(9) = 20. So Theorem 9.3 is the limit of pairwise methods: for configurations with nine or more odd arcs a proof must use triangle constraints. Proving the pointwise odd-arc lemma for e ≥ 4 with triangle constraints would prove Conjecture H.</p>
+<p>At K = 9 (nine arcs of length 1, no full slots) the pointwise lemma for e = 4 says exactly that there are at most 11 points of grade 3, and this holds (computer-assisted): the bound is certified by a single unrealizable 5-point configuration and its 6 dihedral images (<code>verify_graded.py 9 3 11 graded_9_3.txt</code>), and 11 is attained. So at K = 9 triangle constraints close the gap between the pairwise 12 and the target 11. Forbidding that pentagon among centers is not enough to bring the pairwise model to 11, because other 12-packings use centers with long gaps (<code>pent_pack.py</code>); the obstruction has to be read on the points of the blow-up. Tests at K = 11, where full slots appear (<code>real_cegar.py</code>), were running when this was written.</p>
 
 <h2>Reproducibility</h2>
 
@@ -408,12 +409,13 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <tr><td>Thm 5.6</td><td><code>python six_centers.py</code></td><td>rooted candidates 51295, with a sparse sixth star 0</td></tr>
 <tr><td>Thm 5.7</td><td><code>python four_stars.py 4</code></td><td>6353 assignments; largest cover ≤ m−2 at every K (lines: K, assignments, largest)</td></tr>
 <tr><td>Section 7, cover numbers</td><td><code>python window_transversal.py</code> (needs ortools)</td><td>worst min-tau equals the budget at K = 7, 9, 11</td></tr>
-<tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT for N = 3·2<sup>m−2</sup> + 1: N = 7, 13, 25, 49 at K = 7–13 (rerun 3 Dec 2026); K = 15 (N = 97) UNSAT in the original run, rerun stopped after 25 min</td></tr>
+<tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT for N = 3·2<sup>m−2</sup> + 1: N = 7, 13, 25, 49 at K = 7–13 (rerun 3 Dec 2026); K = 15 (N = 97) UNSAT in the original run, rerun stopped after 25 min; K = 15 also by <code>narrow15_coloring.py</code> (96 independent color classes, 6 Dec 2026)</td></tr>
 <tr><td>Section 7</td><td><code>substitution_obstructions.py</code>, <code>all_pairs_partition.py</code>, <code>lemBexh.py 7 7</code>, <code>lemS2.py 9 12</code></td><td>as stated</td></tr>
 <tr><td>Thm 9.1</td><td><code>python verify_graded.py 13 3 50 graded_13_3.txt</code>; <code>python verify_graded.py 13 5 17 graded_13_5.txt</code>; <code>python graded_blowup.py 35 13</code></td><td>verified upper 50 and 17; direct witness 13 80, triangles 82160, grades (13, 50, 17)</td></tr>
 <tr><td>Section 9.1, K = 15, grade 3</td><td><code>python verify_graded.py 15 3 85 cert_15_3.txt</code></td><td>verified K=15 c=3 upper=85 (long run, not repeated in the log)</td></tr>
 <tr><td>Thm 9.3</td><td><code>python verify_cover.py 1</code>, <code>2</code>, <code>3</code> (certificates <code>cover_cert_e*.json</code>, produced by <code>cover_cert.py</code>)</td><td>every case OK; values as in the table of 9.2</td></tr>
 <tr><td>Section 9.3</td><td><code>python cube_pack.py 4</code>; <code>python cube_pack.py 5</code></td><td>OPTIMAL; maxima as stated</td></tr>
+<tr><td>Section 9.3, K = 9</td><td><code>python verify_graded.py 9 3 11 graded_9_3.txt</code>; <code>python graded_search.py 9 3 11 /dev/null</code></td><td>verified upper 11 (1 core, 6 images); a witness with 11 points</td></tr>
 <tr><td>Reduction footprint</td><td><code>check_discretization.py</code> (needs the Lean repositories)</td><td>axioms propext, Classical.choice, Quot.sound</td></tr>
 </table>
 

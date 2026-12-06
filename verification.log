@@ -84,6 +84,13 @@ $ python narrow_words.py 7 9 11 13 15
 13 49 UNSAT
 [exit 124, 1501 s]
 [K=15 rerun stopped by the 1500 s timeout; K=7..13 reproduced. Theorem 5.2 has a hand proof; this script is a supplementary check.]
+
+$ python narrow_words.py 15
+[Round 9 rerun of the original SAT search stopped without a verdict after more than 2400 CPU seconds. The following independent check uses the same separation graph and the coloring from Theorem 5.2.]
+$ python narrow15_coloring.py
+[Checker code/narrow15_coloring.py; reproduced on 6 December 2026 in 4 s]
+988 vertices, 96 independent color classes
+15 97 UNSAT
 $ python window_transversal.py
 samp_7_10.pkl: 30 configs, worst min-tau 2, budget 2
 confs_9_20.pkl: 5 configs, worst min-tau 4, budget 4

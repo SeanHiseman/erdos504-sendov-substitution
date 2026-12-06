@@ -41,7 +41,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 | 6 centers | `python six_centers.py` | 16 s |
 | 4 saturated centers | `python four_stars.py 4` | 4 s |
 | Cover numbers on extremal configurations | `python window_transversal.py` (needs ortools) | about 1 min |
-| One narrow center, K ≤ 13 (independent check of the hand proof) | `python narrow_words.py 7 9 11 13` (K = 15 also passed in the original run; the rerun was stopped after 25 min) | minutes |
+| One narrow center, K ≤ 13 (independent check of the hand proof) | `python narrow_words.py 7 9 11 13` (K = 15 also passed in the original run; the rerun was stopped after 25 min. `python narrow15_coloring.py` checks K = 15 in 4 s) | minutes |
 | D(33) obstructions | `python substitution_obstructions.py` | 7 s |
 | D(501) all-pairs obstruction | `python all_pairs_partition.py` | 2 s |
 | Lemma B counterexample | `python lemBexh.py 7 7` (also `ce77.txt`) | < 1 s |
@@ -51,6 +51,8 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 | K = 15: at most 85 points of grade 3 | `python verify_graded.py 15 3 85 cert_15_3.txt` | hours |
 | At most seven odd arcs (Theorem 9.3) | `python verify_cover.py 3` (also `1`, `2`); the certificates come from `python cover_cert.py 3` (needs ortools) | seconds |
 | Limit of pairwise arguments | `python cube_pack.py 4` and `python cube_pack.py 5` (needs ortools) | under 1 min |
+| Nine odd arcs at K = 9: at most 11 points of grade 3 | `python verify_graded.py 9 3 11 graded_9_3.txt` | 1 s |
+| Nine odd arcs at K = 11 (experiments, no verdict yet) | `python real_cegar.py 11 all-5 3` and `python real_cegar.py 11 all-5,6 3` (needs ortools) | hours |
 | Axiom footprint of the Lean reduction | `python check_discretization.py OMA_REPO FORMAL_REPO LEAN_EXE` | needs the Lean checkouts |
 
 `verification.log` records the outputs of the reruns made for the preprint, and `verification_addendum.log` those for the addendum. One rerun is not in the table: `verify.py` part 2 at K = 11, a branch-and-bound search with no SAT solver, did not finish within 20 minutes, so part 2 at K = 11 is checked with SAT solvers instead.

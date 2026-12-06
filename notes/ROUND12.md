@@ -200,6 +200,30 @@ This agrees with §6a for e ≤ 3. For e ≥ 4 the pairwise model exceeds POL by
 
 **An averaging remark.** Moving S' twists every a_p by the same ±-function on regions. Averaged uniformly over twists, each center contributes 2^{−|C_p|}·2·C(Σ_B⌊|B|/2⌋, k). Kraft (disjoint subcubes) then gives Σ ≤ 2C(e,k) ≤ target. So the pointwise excess must be offset by other S' whenever the slot counts make the twist distribution close to uniform. This is a possible route for e ≥ 4 with many full slots. The obstruction sits in short arcs, which is the K=9 situation above.
 
+### 6c. Nine odd arcs with triangle constraints (experiments, 2026-12-06 afternoon)
+
+**K=9: the lemma holds, and one pentagon is responsible.** At K=9 with all classes occupied, e=4 and F=∅. So POL_4 at k=3 says exactly that a D(9) configuration has at most 11 points of grade 3; k=1 is the grade-1 bound.
+- `graded_search.py 9 3 12` returns UNSAT with **one core of 5 points** (6 dihedral images). `verify_graded.py 9 3 11 graded_9_3.txt` checks it independently, and `graded_search.py 9 3 11` finds 11.
+- So POL_4 holds at K=9, and the whole gap 12 → 11 between the pairwise model and reality is one pentagon. Its five templates are 5 of the 12 types of the pairwise optimum of §6b.
+
+**Forbidding the pentagon among centers is not enough.** `pent_pack.py 3` forbids all 6 images in the abstract packing, and the optimum is still 12. `pent_pack.py 3 iterate` lists 21 further 12-packings. They use centers with 4 or 5 regions, i.e. long gaps. Their blow-up points are distinct templates, which at K=9 must again contain a pentagon, but the region model of centers cannot see this. A finite list of center patterns therefore does not capture the obstruction. It has to be stated for blow-up points, i.e. for the side vectors themselves.
+
+**Real skeletons at K=11.** `real_pack.py` is the same count on actual D(K) skeletons: the H2 linear form with forward labels in A, betweenness, gap ≥ 2 and the twist, plus region types and weights from `cube_pack.weight`.
+- Checks: at K=7 (e=3, k=1) it gives OPTIMAL 7 = target. At K=9 (k=3, 12 points, 600 s) CP-SAT finds 11 but cannot prove optimality; the bound above does that.
+- At K=11 there is one full slot. k=3 forces S'=∅, which is the only case with pairwise excess. The two arc patterns with e=4 are A = Z/11∖{5} (one 2-arc) and Z/11∖{5,6} (one 3-arc).
+- `real_pack.py 11 all-5 13 3 900 12` and `real_pack.py 11 all-5,6 13 3 900 12` (13 points, weight ≥ 12 required) both end UNKNOWN after 900 s. No counterexample was found, but this is weak evidence: plain CP-SAT also cannot prove the K=9 case.
+- A template filter ("templates contain class 5") is **not** equivalent to S'=∅. Which slot a change uses is bookkeeping in the slot map, not a physical position, so the template machinery of `graded_search.py` does not apply directly.
+- `real_cegar.py` replaces this with a CEGAR loop:
+  - outer: the exact pairwise packing of region types with weight ≥ target+1;
+  - inner: CP-SAT realizability of the chosen types by directions with all triangles valid. Each center's rays stay in its regions with its signs, but not every region has to be reached, so the test stays sound for any number of extra centers;
+  - learning: a deletion-minimal unrealizable set is blocked.
+
+  If the relaxed test succeeds, an exact test (every region reached, no extra centers) decides whether it is a counterexample. Otherwise it is reported as unresolved.
+
+  Cores are blocked with all their images under the maps d ↦ ±d + s that preserve A: 36 at K=9, 4 at K=11.
+- **Sanity check:** `real_cegar.py 9 all 3` prints PROVED (no realizable packing above 11, no unresolved cases) after 229 rounds in 718 s. There are 229 cores, of sizes 3, 4, 5, 6, 7 in counts 24, 54, 114, 32, 5. The 24 of size 3 are single-triangle obstructions that the pairwise model misses. This agrees with the template certificate above. Without symmetry the loop had not converged after 400 rounds.
+- K=11 runs: `real_cegar.py 11 all-5 3` (2-arc) and `real_cegar.py 11 all-5,6 3` (3-arc). Results are below once they finish.
+
 ## 7. Reproduction (from `prep/sendov/h1work/s3`, python-sat)
 
 ```text

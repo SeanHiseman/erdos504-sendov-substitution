@@ -75,3 +75,12 @@ e=5 k=3: OPTIMAL max 27 (bound 27) target 26 types 9636 EXCEEDS
 e=5 k=4: OPTIMAL max 15 (bound 15) target 14 types 3872 EXCEEDS
 e=5 k=5: OPTIMAL max 3 (bound 3) target 3 types 704 OK
 [exit 0, 25 s; the chosen systems are omitted here]
+
+$ python verify_graded.py 9 3 11 graded_9_3.txt
+orbit 2 checked
+orbit 3 checked
+verified K=9 c=3 upper=11, 60 words, 1 core rows, 6 images, 3 orbit branches
+[exit 0, 0 s]
+$ python graded_search.py 9 3 11 /dev/null
+forward edges [2, 9, 13, 2, 2, 2, 9, 9, 15, 9, 10, 11, 4, 15
+[exit 0; prints the 55 forward edge labels of an 11-point grade-3 witness, truncated here]
