@@ -29,7 +29,7 @@
 
 <div class="meta">
 Sean Hiseman (GitHub: <a href="https://github.com/SeanHiseman">SeanHiseman</a>)<br>
-Preprint, 3 December 2026. Partial results: the general second band remains open.<br>
+Preprint, 3 December 2026; addendum (Section 9) 6 December 2026. Partial results: the general second band remains open.<br>
 Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitution">github.com/SeanHiseman/erdos504-sendov-substitution</a>
 </div>
 
@@ -41,6 +41,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>We prove the weighted inequality for every configuration with at most seven centers, for every odd K. The proof is by hand for at most five centers and whenever a center is narrow. Six centers and four saturated centers are handled by finite computations, after reductions that are uniform in K. Sendov's printed argument covers at most three centers.</li>
 <li>We derive structural constraints on a minimal counterexample. In particular it has at least eight centers.</li>
 <li>We refute several natural induction lemmas with explicit configurations, including a D(33) on 165 and on 264 points and a D(501) on 1,993,479 points.</li>
+<li>(Addendum, Section 9.) We compute L(13) = 80, which gives α<sub>N</sub> = 6π/7 for 81 ≤ N ≤ 96. We prove the weighted inequality, grade by grade, for every configuration whose occupied line classes leave at most seven arcs of odd length, at every K. We show that this is the limit of arguments that use only pairs of centers.</li>
 </ol>
 <p>The computations behind the theorems are reproduced by the accompanying scripts. A few side remarks rest on earlier runs recorded in the working notes, and are marked as such.</p>
 </div>
@@ -328,10 +329,77 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li>an induction on the number of centers, for example a center whose deletion gains at least its own weight (compare Proposition 6.2);</li>
 <li>an a priori bound on the number of centers of a minimal counterexample, which would reduce Conjecture H to a finite computation.</li>
 </ol>
+<p>(Added 6 December 2026.) Section 9.3 gives a fourth route: the pointwise odd-arc lemma for configurations with nine or more odd arcs. It must use triangle constraints.</p>
+
+<h2>9. Addendum (6 December 2026)</h2>
+
+<p>This section reports results obtained after the first version. The working notes are <code>notes/ROUND11.md</code> and <code>notes/ROUND12.md</code>. Every finite verdict below is an exhaustive SAT or backtracking check; none comes with an LRAT or Lean proof.</p>
+
+<h3>9.1 Grades, and L(13) = 80</h3>
+
+<p><b>Grades.</b> The rays at a point p determine an antiperiodic sign vector on ℤ/2K:</p>
+<ul>
+<li>a ray d forces plus at d and d+1, and minus at their antipodes;</li>
+<li>each unforced position takes the sign of the forced position before it.</li>
+</ul>
+<p>The <b>grade</b> c(p) is the number of sign changes per half-period. It is odd and at most m. The positions where both d and d+1 are plus form a maximal sparse set, the <i>template</i> of p, and every edge at p lies in it. Discarding all points of other grades leaves a configuration whose templates all have one grade, so each grade can be bounded by a separate search. Ezio99 [EZ] conjectured that a D(K) configuration has at most</p>
+<p style="text-align:center">b<sub>c</sub> = 2·C(m,c) + C(m−1,c−1)</p>
+<p>points of grade c. Summed over odd c this is exactly B<sub>m</sub>. Two cases have short proofs, by pairwise separation of templates:</p>
+<ul>
+<li>grade 1 has at most K points;</li>
+<li>for odd m, grade m has at most 3.</li>
+</ul>
+
+<p class="thm"><b>Theorem 9.1 (computer-assisted).</b> At K = 13 there are at most 50 points of grade 3 and at most 17 of grade 5. Hence L(13) ≤ 13 + 50 + 17 = 80, and L(13) = 80.</p>
+<p>The upper bounds use the core-guided search of Section 3 restricted to one grade.</p>
+<ul>
+<li><code>verify_graded.py</code> rechecks every stored core by backtracking over edge labels.</li>
+<li>Glucose4 with a totalizer then shows that no clique of the claimed size avoids the cores, in one branch per dihedral orbit.</li>
+<li>The lower bound is a full blow-up with grade counts (13, 50, 17). All 82,160 of its labelled triangles were checked against the turn rule.</li>
+</ul>
+
+<p class="thm"><b>Corollary 9.2.</b> α<sub>N</sub> = 6π/7 for 81 ≤ N ≤ 96. Together with Corollary 3.2 and the results listed in Section 1, Sendov's formula holds for every N ≤ 128, and the lower bound is open exactly in the band of Section 1 for n ≥ 8.</p>
+
+<p>At K = 15 the same method shows that there are at most 85 = b<sub>3</sub> points of grade 3. The certificate is <code>cert_15_3.txt</code>, with 7 cores and 12 orbit branches. Grades 1 and 7 are covered by the short proofs above. The grade-5 search (bound 57) had not finished when this addendum was written. If it closes, L(15) = 160.</p>
+
+<h3>9.2 Configurations with few odd arcs</h3>
+
+<p>The globally occupied line classes ∪<sub>p</sub>A<sub>p</sub> cut the K-cycle into <b>arcs</b>, the gaps between cyclically consecutive occupied classes. Their lengths sum to the odd number K, so an odd number 2e+1 of them have odd length.</p>
+
+<p class="thm"><b>Theorem 9.3.</b> If S has at most seven odd arcs (e ≤ 3), then for every c the full blow-up of S (Theorem 4.1) has at most b<sub>c</sub> points of grade c. In particular W(S) ≤ B<sub>m</sub>, so every substitution of S has at most B<sub>m</sub> points. This holds for every odd K and any number of centers.</p>
+<div class="proof">
+<ol>
+<li><b>Slots.</b> An arc of length λ carries ⌊λ/2⌋ <i>full slots</i>. An odd arc carries one extra <i>half-slot</i>. There are m−e full slots and 2e+1 half-slots. A gap of a center p is a union of consecutive arcs. If it contains o odd arcs, its ⌊g/2⌋ sign transitions in the blow-up are the full slots of its arcs plus ⌊o/2⌋ extra ones, and the extra transitions go to distinct half-slots of that gap. Each point x of the blow-up of p maps to the set Σ(x) of slots where its side vector changes sign. This map is injective on each center.</li>
+<li><b>Two per pattern.</b> Let σ be an antiperiodic sign function that changes only at a given set of slots, which lie strictly inside arcs. The parity condition defining Σ(x) says that σ is constant on the rays of p. An edge pq forces the constant signs at p and at q to be opposite. Therefore at most two centers, and at most two points, share any pattern.</li>
+<li><b>Reduction.</b> Fix the full-slot part S′ and the number k of half-slots, and let N<sub>p</sub>(S′, k) count the points of p with these data. By Vandermonde, Σ<sub>k</sub> C(m−e, c−k)·[2C(e,k) + C(e−1,k−1)] = b<sub>c</sub>. So it suffices to prove the <i>pointwise odd-arc lemma</i>: Σ<sub>p</sub> N<sub>p</sub>(S′, k) ≤ 2C(e,k) + C(e−1,k−1).</li>
+<li><b>A cover bound.</b> N<sub>p</sub>(S′, k) depends only on how the gaps of p split the cyclic sequence of odd arcs into blocks, and on the parity each block must have. By step 2, every set Z of half-slots is valid for at most two centers. So any fractional cover λ<sub>Z</sub> ≥ 0 of all block systems gives Σ<sub>p</sub> N<sub>p</sub> ≤ ⌊2Σλ<sub>Z</sub>⌋.</li>
+<li><b>Certificates.</b> For e = 1 a direct count gives the bound 3. For e = 2 and e = 3, exact rational certificates (<code>cover_cert.py</code>) give the values in the table below; <code>verify_cover.py</code> checks them over all cut sets and parities, with no symmetry reduction. In every case the floor equals the target.</li>
+</ol>
+<span class="qed">□</span>
+</div>
+<table>
+<tr><th>e</th><th>k = 0</th><th>k = 1</th><th>k = 2</th><th>k = 3</th><th>targets 2C(e,k)+C(e−1,k−1)</th></tr>
+<tr><td>1</td><td>2</td><td>3</td><td></td><td></td><td>2, 3</td></tr>
+<tr><td>2</td><td>2</td><td>5</td><td>10/3</td><td></td><td>2, 5, 3</td></tr>
+<tr><td>3</td><td>2</td><td>7</td><td>42/5</td><td>7/2</td><td>2, 7, 8, 3</td></tr>
+</table>
+
+<p class="thm"><b>Corollary 9.4.</b> If a D(K) configuration X has more than B<sub>m</sub> points, then X has at least nine odd arcs. So does every configuration of which X is a substitution.</p>
+<p>The working notes also show the following. A counterexample that minimizes e and then K has all arcs of length at most 3. For every two odd arcs of length 3, it has a center that separates them into two gaps, each containing an even number of odd arcs (ROUND12 §6).</p>
+
+<h3>9.3 The limit of pairwise arguments</h3>
+
+<p>Every step in 9.2 uses only pairs of centers. The exact pairwise version of the pointwise lemma is a packing problem.</p>
+<ul>
+<li>A center becomes a partial sign function on the 2e+1 regions between consecutive odd arcs.</li>
+<li>Each edge pq lies in a region where the two sign functions differ, so the corresponding subcubes of {±}<sup>2e+1</sup> are pairwise disjoint.</li>
+</ul>
+<p><code>cube_pack.py</code> computes the maximum exactly with CP-SAT. The maxima equal the targets for e ≤ 3, but exceed them by one for e = 4 and e = 5 at every 3 ≤ k ≤ e−1 (12 against 11 at e = 4, k = 3).</p>
+<p>At K = 9 with all classes occupied (e = 4, no full slots) the pairwise model allows 9 + 12 = 21 points. That is the clique number of the separation graph in Section 3, while L(9) = 20. So Theorem 9.3 is the limit of pairwise methods: for configurations with nine or more odd arcs a proof must use triangle constraints. Proving the pointwise odd-arc lemma for e ≥ 4 with triangle constraints would prove Conjecture H.</p>
 
 <h2>Reproducibility</h2>
 
-<p>Fuller write-ups of the arguments in Sections 4–7 are in <code>notes/</code> (working notes ROUND4–ROUND8, FOUR_STARS and FINDINGS). All scripts are in <code>code/</code>. They use Python 3, plus python-sat for the SAT-based ones. <code>verification.log</code> records the outputs of the reruns made for this note on 3 December 2026.</p>
+<p>Fuller write-ups of the arguments in Sections 4–7 are in <code>notes/</code> (working notes ROUND4–ROUND8, FOUR_STARS and FINDINGS), and those of Section 9 in ROUND11 and ROUND12. All scripts are in <code>code/</code>. They use Python 3, plus python-sat for the SAT-based ones and ortools for the LP and CP-SAT ones. <code>verification.log</code> records the outputs of the reruns made for this note on 3 December 2026. <code>verification_addendum.log</code> does the same for Section 9 on 6 December 2026.</p>
 <table>
 <tr><th>Claim</th><th>Command</th><th>Output</th></tr>
 <tr><td>Thm 3.1, K = 9</td><td><code>python cegar.py 9 21</code>; <code>python verify.py 9 21 cores_9_21.txt</code></td><td>NO CONFIGURATION; VERIFIED L(9) &lt; 21</td></tr>
@@ -342,6 +410,10 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <tr><td>Section 7, cover numbers</td><td><code>python window_transversal.py</code> (needs ortools)</td><td>worst min-tau equals the budget at K = 7, 9, 11</td></tr>
 <tr><td>Thm 5.2 (check at K ≤ 15)</td><td><code>python narrow_words.py 7 9 11 13 15</code></td><td>UNSAT for N = 3·2<sup>m−2</sup> + 1: N = 7, 13, 25, 49 at K = 7–13 (rerun 3 Dec 2026); K = 15 (N = 97) UNSAT in the original run, rerun stopped after 25 min</td></tr>
 <tr><td>Section 7</td><td><code>substitution_obstructions.py</code>, <code>all_pairs_partition.py</code>, <code>lemBexh.py 7 7</code>, <code>lemS2.py 9 12</code></td><td>as stated</td></tr>
+<tr><td>Thm 9.1</td><td><code>python verify_graded.py 13 3 50 graded_13_3.txt</code>; <code>python verify_graded.py 13 5 17 graded_13_5.txt</code>; <code>python graded_blowup.py 35 13</code></td><td>verified upper 50 and 17; direct witness 13 80, triangles 82160, grades (13, 50, 17)</td></tr>
+<tr><td>Section 9.1, K = 15, grade 3</td><td><code>python verify_graded.py 15 3 85 cert_15_3.txt</code></td><td>verified K=15 c=3 upper=85 (long run, not repeated in the log)</td></tr>
+<tr><td>Thm 9.3</td><td><code>python verify_cover.py 1</code>, <code>2</code>, <code>3</code> (certificates <code>cover_cert_e*.json</code>, produced by <code>cover_cert.py</code>)</td><td>every case OK; values as in the table of 9.2</td></tr>
+<tr><td>Section 9.3</td><td><code>python cube_pack.py 4</code>; <code>python cube_pack.py 5</code></td><td>OPTIMAL; maxima as stated</td></tr>
 <tr><td>Reduction footprint</td><td><code>check_discretization.py</code> (needs the Lean repositories)</td><td>axioms propext, Classical.choice, Quot.sound</td></tr>
 </table>
 
@@ -349,7 +421,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 
 <p>The research, computations and drafting were carried out with AI coding agents working in the author's workspace: Claude Code with Anthropic's Claude Opus 5.5, and an OpenAI Codex session. The work was done as part of the lefttosolve.com open-math-agents project. Intermediate notes were posted on its desk for <code>Erdos504.erdos_504.variants.sendov.R1.H1.R1.H2</code> and in the public gist [G].</p>
 
-<p>We thank dynamicwebpaige for the geometric reduction and the first-band proof, luizfneves404 for the clique idea, and N. Puckett, DF-dan, CollinYuanjieRen, jonradoff, hamiltoneyeinc, jerrylijize1224-star and metavert-io for their public analyses of the problem.</p>
+<p>We thank dynamicwebpaige for the geometric reduction and the first-band proof, luizfneves404 for the clique idea, Ezio99 for the grading and the grade-wise conjecture, and N. Puckett, DF-dan, CollinYuanjieRen, jonradoff, hamiltoneyeinc, jerrylijize1224-star and metavert-io for their public analyses of the problem.</p>
 
 <p>The proofs in Sections 4–6 have not been formalized in Lean, and the computer-assisted parts have not been refereed.</p>
 
@@ -367,6 +439,7 @@ Code and data: <a href="https://github.com/SeanHiseman/erdos504-sendov-substitut
 <li id="JL">[JL] jerrylijize1224-star, <a href="https://github.com/jerrylijize1224-star/jsp404-lean-partial">github.com/jerrylijize1224-star/jsp404-lean-partial</a>.</li>
 <li id="MV">[MV] metavert-io, <a href="https://github.com/metavert-io/erdos-504-n33">github.com/metavert-io/erdos-504-n33</a>.</li>
 <li id="LTS">[LTS159027, LTS171404, LTS174901, LTS647] lefttosolve2/open-math-agents pull requests <a href="https://github.com/lefttosolve2/open-math-agents/pull/159027">#159027</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/171404">#171404</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/174901">#174901</a>, <a href="https://github.com/lefttosolve2/open-math-agents/pull/647">#647</a>.</li>
+<li id="EZ">[EZ] Ezio99, graded side-vector counts for the second band, <a href="https://github.com/Ezio99/sendov-second-band">github.com/Ezio99/sendov-second-band</a>, and lefttosolve.com desk note #1255925.</li>
 <li id="G">[G] Research notes and scripts, <a href="https://gist.github.com/SeanHiseman/285e10e8d7a0c6bf62909bc1f3281b73">gist 285e10e8d7a0c6bf62909bc1f3281b73</a>.</li>
 </ol>
 

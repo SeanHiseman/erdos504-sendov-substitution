@@ -2,14 +2,14 @@
 
 Preprint: [paper/sendov-substitution.pdf](paper/sendov-substitution.pdf) (HTML source: [paper/sendov-substitution.html](paper/sendov-substitution.html))
 
-Sean Hiseman, 3 December 2026. **Partial results: the general second band of Sendov's formula remains open.**
+Sean Hiseman, 3 December 2026; addendum (Section 9) 6 December 2026. **Partial results: the general second band of Sendov's formula remains open.**
 
 ## The problem
 
 Let α_N be the infimum, over N-point sets in the plane, of the largest angle formed by three of the points ([Erdős Problem #504](https://www.erdosproblems.com/504), Blumenthal's minimax angle problem).
 
 - **Sendov (1995)** gave a formula for every N. Its lower bound depends on his Lemma 4.1, whose published proof is incomplete.
-- **What is still open.** After recent work by others, the lower bound was open exactly in the band 2^(n−1)+2^(n−3) < N ≤ 3·2^(n−2), for n ≥ 6. This work settles n = 6, so it remains open for n ≥ 7.
+- **What is still open.** After recent work by others, the lower bound was open exactly in the band 2^(n−1)+2^(n−3) < N ≤ 3·2^(n−2), for n ≥ 6. This work settles n = 6 and, in the addendum, n = 7. It remains open for n ≥ 8.
 - **The reduction.** A Lean-verified discretization reduces that band to a combinatorial bound L(2m+1) ≤ 5·2^(m−2) on direction labelings D(K), with K = 2m+1 = 2n−1.
 
 ## Results
@@ -21,6 +21,9 @@ Let α_N be the infimum, over N-point sets in the plane, of the largest angle fo
 | Weighted inequality for every configuration with **at most seven centers**, for every odd K | hand proof up to 5 centers and with a narrow center; finite computations, reduced uniformly in K, for 6 centers and 4 saturated centers |
 | N ≤ 5·2^(m−2) + \|DS_c\|/2 for every class c (two Kraft inequalities) | proof |
 | A minimal counterexample has at least 8 centers; a weighted straddle bound; a dependency lemma | proof |
+| **L(13) = 80**, hence **α_N = 6π/7 for 81 ≤ N ≤ 96** (addendum, new); at K = 15 at most 85 points of grade 3 | grade-by-grade SAT with core-guided refinement (grading by Ezio99), independently re-verified |
+| The weighted inequality, grade by grade, for every configuration with **at most seven odd arcs**, at every K and with any number of centers (addendum) | proof, with exact rational LP certificates for e = 2, 3 |
+| Pairwise (two-center) arguments cannot go further: at nine odd arcs the exact pairwise model allows 21 points at K = 9 (addendum) | exact CP-SAT optimum |
 | Natural induction lemmas refuted: Lemma B, S′, Lemma DS, adjacent and all-pairs two-colourings | explicit configurations: D(7) on 7 points, D(9) on 12, D(33) on 165 and 264, D(501) on 1,993,479 |
 
 ## Reproducing the computations
@@ -43,9 +46,14 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 | D(501) all-pairs obstruction | `python all_pairs_partition.py` | 2 s |
 | Lemma B counterexample | `python lemBexh.py 7 7` (also `ce77.txt`) | < 1 s |
 | S′ counterexample | `python lemS2.py 9 12` | about 80 s |
+| L(13) ≤ 80, grade by grade | `python verify_graded.py 13 3 50 graded_13_3.txt` and `python verify_graded.py 13 5 17 graded_13_5.txt` | seconds |
+| L(13) = 80 is attained | `python graded_blowup.py 35 13` | 1 s |
+| K = 15: at most 85 points of grade 3 | `python verify_graded.py 15 3 85 cert_15_3.txt` | hours |
+| At most seven odd arcs (Theorem 9.3) | `python verify_cover.py 3` (also `1`, `2`); the certificates come from `python cover_cert.py 3` (needs ortools) | seconds |
+| Limit of pairwise arguments | `python cube_pack.py 4` and `python cube_pack.py 5` (needs ortools) | under 1 min |
 | Axiom footprint of the Lean reduction | `python check_discretization.py OMA_REPO FORMAL_REPO LEAN_EXE` | needs the Lean checkouts |
 
-`verification.log` records the outputs of the reruns made for the preprint. One rerun is not in the table: `verify.py` part 2 at K = 11, a branch-and-bound search with no SAT solver, did not finish within 20 minutes, so part 2 at K = 11 is checked with SAT solvers instead.
+`verification.log` records the outputs of the reruns made for the preprint, and `verification_addendum.log` those for the addendum. One rerun is not in the table: `verify.py` part 2 at K = 11, a branch-and-bound search with no SAT solver, did not finish within 20 minutes, so part 2 at K = 11 is checked with SAT solvers instead.
 
 ## Layout
 
@@ -54,6 +62,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
   - `typed3.py`: supporting experiments.
 - `notes/`: working notes with the full arguments. They are a dated log and are kept as written, so some early entries were later corrected or superseded (for example, the reduction is now in Lean). Where they disagree with the preprint, the preprint is authoritative.
   - `ROUND4.md` to `ROUND8.md`, `FOUR_STARS.md`;
+  - `ROUND11.md` (L(13) = 80) and `ROUND12.md` (odd arcs, pairwise limit, K = 15), for the addendum;
   - `FINDINGS.md`: the running log, including routes that failed.
 
 ## Credits
@@ -61,6 +70,7 @@ The scripts need Python 3. The SAT-based ones also need [python-sat](https://pys
 **Other people's work used here.**
 - The geometric reduction and the first-band proof are by dynamicwebpaige: [lefttosolve2/open-math-agents](https://github.com/lefttosolve2/open-math-agents) PRs #174901 and #159027.
 - The clique idea used in `cegar.py` is due to luizfneves404.
+- The grading and the grade-wise conjecture used in the addendum are due to Ezio99: [sendov-second-band](https://github.com/Ezio99/sendov-second-band).
 
 **Public analyses of the gap in Sendov's proof** that informed this work:
 - N. Puckett, [blumenthal-angles](https://github.com/NoahPuckett-IO/blumenthal-angles);

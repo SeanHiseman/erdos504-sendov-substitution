@@ -1,0 +1,77 @@
+Reruns for the addendum (Section 9), 6 December 2026, from code/.
+Python 3.13, python-sat 1.9.dev25, ortools 9.15. SAT and backtracking checks; no LRAT or Lean proofs.
+
+$ python verify_graded.py 13 3 50 graded_13_3.txt
+orbit 1 checked
+orbit 2 checked
+orbit 3 checked
+orbit 4 checked
+orbit 5 checked
+orbit 6 checked
+orbit 7 checked
+orbit 8 checked
+verified K=13 c=3 upper=50, 312 words, 3 core rows, 104 images, 8 orbit branches
+[exit 0, 5 s]
+$ python verify_graded.py 13 5 17 graded_13_5.txt
+orbit 1 checked
+orbit 2 checked
+orbit 3 checked
+orbit 4 checked
+orbit 5 checked
+verified K=13 c=5 upper=17, 182 words, 13 core rows, 598 images, 5 orbit branches
+[exit 0, 1 s]
+$ python graded_blowup.py 35 13
+labelled triangles checked 8464
+last extremal census {1: 35, 3: 1480, 5: 14196, 7: 46904, 9: 61490, 11: 32760, 13: 6580, 15: 392, 17: 3}
+direct witness 13 80 triangles 82160 grades [(1, 13), (3, 50), (5, 17)]
+[exit 0, 1 s]
+
+$ python verify_graded.py 15 3 85 cert_15_3.txt
+[run on 6 December 2026 in the research workspace with this script and core file; not rerun here; runtime not recorded]
+orbit 11 checked
+orbit 12 checked
+verified K=15 c=3 upper=85, 550 words, 7 core rows, 310 images, 12 orbit branches
+
+$ python verify_cover.py 1
+e=1 k=0: 7 systems covered; 2*sum(lam) = 2; floor = 2; target 2; OK
+e=1 k=1: 6 systems covered; 2*sum(lam) = 3; floor = 3; target 3; OK
+[exit 0, 0 s]
+$ python verify_cover.py 2
+e=2 k=0: 31 systems covered; 2*sum(lam) = 2; floor = 2; target 2; OK
+e=2 k=1: 40 systems covered; 2*sum(lam) = 5; floor = 5; target 5; OK
+e=2 k=2: 20 systems covered; 2*sum(lam) = 10/3; floor = 3; target 3; OK
+[exit 0, 1 s]
+$ python verify_cover.py 3
+e=3 k=0: 127 systems covered; 2*sum(lam) = 2; floor = 2; target 2; OK
+e=3 k=1: 224 systems covered; 2*sum(lam) = 7; floor = 7; target 7; OK
+e=3 k=2: 168 systems covered; 2*sum(lam) = 42/5; floor = 8; target 8; OK
+e=3 k=3: 56 systems covered; 2*sum(lam) = 7/2; floor = 3; target 3; OK
+[exit 0, 0 s]
+$ python cube_pack.py 4
+e=4 k=0: OPTIMAL max 2 (bound 2) target 2 types 1022 OK
+e=4 k=1: OPTIMAL max 9 (bound 9) target 9 types 2304 OK
+e=4 k=2: OPTIMAL max 15 (bound 15) target 15 types 2268 OK
+e=4 k=3: OPTIMAL max 12 (bound 12) target 11 types 1200 EXCEEDS
+    [0, 1, 2, 3, 5, 7] (0, 0, 0, 0, 1, 0) 1
+    [0, 2, 3, 4, 5, 7] (1, 0, 0, 0, 0, 1) 1
+    [0, 1, 3, 4, 6, 7] (0, 0, 1, 1, 0, 0) 1
+    [0, 2, 4, 5, 6, 7] (0, 1, 0, 0, 0, 0) 1
+    [0, 1, 2, 4, 6, 8] (1, 1, 1, 0, 1, 0) 1
+    [1, 2, 3, 4, 6, 8] (1, 1, 1, 1, 0, 1) 1
+    [0, 2, 3, 5, 6, 8] (1, 0, 0, 1, 1, 0) 1
+    [1, 3, 4, 5, 6, 8] (0, 1, 1, 1, 1, 0) 1
+    [0, 1, 3, 5, 7, 8] (0, 0, 1, 0, 1, 1) 1
+    [1, 2, 4, 5, 7, 8] (1, 1, 0, 0, 1, 1) 1
+    [0, 2, 4, 6, 7, 8] (1, 0, 1, 0, 0, 0) 1
+    [1, 3, 5, 6, 7, 8] (1, 0, 1, 1, 1, 1) 1
+e=4 k=4: OPTIMAL max 3 (bound 3) target 3 types 288 OK
+[exit 0, 6 s]
+
+$ python cube_pack.py 5
+e=5 k=0: OPTIMAL max 2 (bound 2) target 2 types 4094 OK
+e=5 k=1: OPTIMAL max 11 (bound 11) target 11 types 11264 OK
+e=5 k=2: OPTIMAL max 24 (bound 24) target 24 types 13728 OK
+e=5 k=3: OPTIMAL max 27 (bound 27) target 26 types 9636 EXCEEDS
+e=5 k=4: OPTIMAL max 15 (bound 15) target 14 types 3872 EXCEEDS
+e=5 k=5: OPTIMAL max 3 (bound 3) target 3 types 704 OK
+[exit 0, 25 s; the chosen systems are omitted here]
