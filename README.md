@@ -23,6 +23,7 @@ Let α_N be the infimum, over N-point sets in the plane, of the largest angle fo
 | A minimal counterexample has at least 8 centers; a weighted straddle bound; a dependency lemma | proof |
 | **L(13) = 80**, hence **α_N = 6π/7 for 81 ≤ N ≤ 96** (addendum, new); at K = 15 at most 85 points of grade 3 | grade-by-grade SAT with core-guided refinement (grading by Ezio99), independently re-verified |
 | The weighted inequality, grade by grade, for every configuration with **at most seven odd arcs**, at every K and with any number of centers (addendum) | proof, with exact rational LP certificates for e = 2, 3 |
+| [One saturated center, at most ten centers, or a star in five consecutive ticks](notes/SATURATED.md) | direct weighted bound using the order and paired signs |
 | [**L(15) = 160**, hence **α_N = 7π/8 for 161 ≤ N ≤ 192**](notes/WIDTH15.md) | grade-five bound of 57 by SAT, with all four grades checked |
 | [Total weight bound for at most fifteen odd arcs](notes/WIDTH15.md#contraction-at-any-unused-line-class) | contraction at an unused class and the finite results for K ≤ 15 |
 | Pairwise (two-center) arguments cannot go further: at nine odd arcs the exact pairwise model allows 21 points at K = 9 (addendum) | exact CP-SAT optimum |
